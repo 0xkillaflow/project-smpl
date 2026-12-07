@@ -1,0 +1,134 @@
+<section class="card trainer tape">
+  @switch (phase()) {
+    @case ('loading') {
+      <div class="center pad"><span class="spinner"></span></div>
+    }
+    @case ('error') {
+      <div class="alert bad">{{ error() }}</div>
+      <button class="btn" (click)="load()">Попробовать снова</button>
+    }
+    @default {
+      @if (exercise(); as ex) {
+        <div class="row top">
+          <span class="label"><app-doodle name="chat" [size]="22" /> Переведи на английский</span>
+          <span class="spacer"></span>
+          @if (count()) { <span class="badge">#{{ count() }} за сессию</span> }
+          @if (ex.seen) {
+            <span class="badge" title="Сколько раз эта фраза уже встречалась">встречалась {{ ex.seen }}×
+              @if (ex.lastScore !== null) { · было {{ ex.lastScore }} }</span>
+          } @else {
+            <span class="badge info">новая фраза</span>
+          }
+        </div>
+
+        <p class="prompt">{{ ex.prompt }}</p>
+
+        <label class="sr-only" for="answer">Перевод</label>
+        <textarea #answerInput id="answer" class="input answer" rows="2" [(ngModel)]="answer" (input)="autosize()"
+                  [readonly]="phase() !== 'answering'" placeholder="Type your translation…"
+                  spellcheck="false" autocomplete="off" autocapitalize="sentences"></textarea>
+
+        <div class="types-head row">
+          <span class="label">{{ trainer().choiceLabel }}</span>
+          <span class="faint small">Alt + 1…7</span>
+        </div>
+        <div class="types" role="radiogroup" [attr.aria-label]="trainer().choiceLabel">
+          @for (c of trainer().categories; track c.key; let i = $index) {
+            <button type="button" class="type" role="radio"
+                    [attr.aria-checked]="selected() === c.key"
+                    [class.on]="selected() === c.key"
+                    [class.right]="phase() === 'result' && ev()?.accepted?.includes(c.key)"
+                    [class.wrong]="phase() === 'result' && selected() === c.key && !ev()?.choiceCorrect"
+                    [disabled]="phase() !== 'answering'"
+                    [title]="c.persona + ' — ' + c.hint"
+                    (click)="pick(c.key)">
+              <span class="emo">{{ c.emoji }}</span>
+              <span class="nm">{{ c.label }}</span>
+              <kbd>{{ i + 1 }}</kbd>
+            </button>
+          }
+        </div>
+
+        @if (phase() === 'answering' || phase() === 'checking') {
+          <div class="row actions">
+            <button class="btn primary" (click)="check()" [disabled]="phase() === 'checking'">
+              @if (phase() === 'checking') { <span class="spinner sm"></span> Проверяю… } @else { Проверить <kbd>Enter</kbd> }
+            </button>
+            <button class="btn ghost" (click)="skip()" [disabled]="phase() === 'checking'">Не знаю <kbd>Esc</kbd></button>
+            @if (hint()) { <span class="hint rise">{{ hint() }}</span> }
+          </div>
+        }
+
+        @if (phase() === 'result' && ev(); as e) {
+          <div class="result rise" [class]="'tone-' + verdict()!.tone">
+            <div class="verdict">
+              @if (!result()!.skipped) { <app-score-badge [score]="e.score" /> }
+              <div class="vtext">
+                <h3><app-doodle [name]="verdict()!.doodle" [size]="30" /> {{ verdict()!.title }}</h3>
+                @if (!result()!.skipped) {
+                  <div class="row checks">
+                    <span class="badge" [class.good]="e.answerOk" [class.bad]="!e.answerOk">{{ e.answerOk ? '✓' : '✗' }} перевод</span>
+                    <span class="badge" [class.good]="e.choiceCorrect" [class.bad]="!e.choiceCorrect">{{ e.choiceCorrect ? '✓' : '✗' }} {{ trainer().choiceLabel.toLowerCase() }}</span>
+                    <span class="badge src" [title]="e.llmLatencyMs ? e.llmLatencyMs + ' мс' : ''">{{ sourceLabel(e.source) }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            @if (e.notice) { <div class="alert small">{{ e.notice }}</div> }
+
+            <!-- Short LLM verdict first ("what is wrong — why"), the longer explanation under it -->
+            @if (e.summary) {
+              <div class="summary" [class.ok]="e.answerOk"><span class="pin">{{ e.answerOk ? '👍' : '📌' }}</span> {{ e.summary }}</div>
+            }
+            @if (e.feedback) { <p class="feedback" [class.muted]="!!e.summary">{{ e.feedback }}</p> }
+
+            @if (diff(); as d) {
+              <div class="block">
+                <div class="label">Исправленный вариант</div>
+                <p class="diff">
+                  @for (t of d; track $index) { <span [class]="t.kind">{{ t.text }}</span>{{ ' ' }} }
+                </p>
+              </div>
+            } @else if (e.corrected) {
+              <div class="block">
+                <div class="label">{{ result()!.skipped ? 'Как сказать' : 'Твой ответ' }}</div>
+                <p class="good-answer">{{ e.corrected }}</p>
+              </div>
+            }
+
+            @if (e.errors.length) {
+              <ul class="errors">
+                @for (er of e.errors; track $index) {
+                  <li><span class="badge warn">{{ skillLabel(er.tag) }}</span> {{ er.message }}</li>
+                }
+              </ul>
+            }
+
+            <div class="block typebox">
+              <div class="label">{{ trainer().choiceLabel }}: {{ catNames(e.accepted) }}</div>
+              @if (e.choiceComment) { <p class="small">{{ e.choiceComment }}</p> }
+              @else if (cat(e.category); as c) { <p class="small">{{ c.emoji }} {{ c.persona }}. {{ c.hint }}</p> }
+              @if (result()!.note) { <p class="small faint">💡 {{ result()!.note }}</p> }
+            </div>
+
+            @if (otherRefs().length) {
+              <button class="linkish" (click)="showRefs.set(!showRefs())">
+                {{ showRefs() ? '▾' : '▸' }} Другие верные варианты ({{ otherRefs().length }})
+              </button>
+              @if (showRefs()) {
+                <ul class="refs rise">
+                  @for (r of otherRefs(); track r) { <li>{{ r }}</li> }
+                </ul>
+              }
+            }
+
+            <div class="row actions">
+              <button #nextBtn class="btn primary" (click)="load()">Дальше <app-doodle name="arrow" [size]="20" /> <kbd>Enter</kbd></button>
+            </div>
+          </div>
+        }
+      }
+    }
+  }
+</section>

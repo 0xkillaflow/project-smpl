@@ -1,0 +1,12 @@
+# secrets / local
+server/admin-credentials.txt
+admin-credentials.txt
+.env
+
+# build output
+server/bin/
+ui/dist/
+ui/.angular/
+ui/node_modules/
+.claude/
+

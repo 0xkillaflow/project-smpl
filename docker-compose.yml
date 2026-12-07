@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: inkling-db
+    environment:
+      POSTGRES_USER: inkling
+      POSTGRES_PASSWORD: inkling
+      POSTGRES_DB: inkling
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inkling"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  pgdata:
