@@ -1,0 +1,178 @@
+@house
+<path d="M66 22 L66 10 L76 10 L76 32" fill="#c45a4a"/><path d="M8 50 L50 14 L92 50Z" fill="#ef6f6c"/><rect x="18" y="48" width="64" height="40" fill="#ffe7b3"/>
+<rect x="28" y="58" width="16" height="14" fill="#7ec8e3"/><path d="M36 58 L36 72 M28 65 L44 65" stroke-width="2"/><path d="M56 88 L56 62 Q64 56 72 62 L72 88" fill="#b07d56"/><circle cx="68" cy="76" r="1.5" fill="#2a2733"/>
+@door
+<path d="M24 92 L24 14 Q24 8 30 8 L70 8 Q76 8 76 14 L76 92" fill="#b07d56"/><rect x="32" y="18" width="36" height="28" rx="3" fill="#a06a45" stroke-width="2.5"/><rect x="32" y="54" width="36" height="30" rx="3" fill="#a06a45" stroke-width="2.5"/>
+<circle cx="66" cy="52" r="4" fill="#ffd166"/><path d="M12 92 L88 92"/>
+@window
+<path d="M14 16 Q30 30 22 60 L14 60Z" fill="#ef6f6c"/><path d="M86 16 Q70 30 78 60 L86 60Z" fill="#ef6f6c"/><rect x="20" y="16" width="60" height="64" fill="#bfe6f5"/>
+<path d="M50 16 L50 80 M20 48 L80 48" stroke-width="4"/><path d="M28 24 L40 36 M58 24 L66 32" stroke="#fff" stroke-width="3"/><path d="M14 80 L86 80 L86 88 L14 88Z" fill="#fff"/><path d="M10 14 L90 14" stroke-width="4"/>
+@bed
+<path d="M12 40 L12 88 M88 60 L88 88" stroke-width="5"/><path d="M12 62 L88 62 L88 78 L12 78Z" fill="#b07d56"/>
+<path d="M30 62 Q30 46 54 46 L86 46 Q90 46 90 52 L90 62Z" fill="#7ec8e3"/><path d="M14 52 Q14 42 24 42 L32 42 Q36 52 32 62 L14 62Z" fill="#fff"/><path d="M44 54 L56 54 M62 52 L74 52" stroke="#fff" stroke-width="3"/>
+@chair
+<path d="M28 56 L24 92 M72 56 L76 92 M36 64 L34 88 M64 64 L66 88" stroke-width="4"/><path d="M28 12 L72 12 L72 50 L28 50Z" fill="#e0a96d"/><path d="M34 20 L66 20 M34 30 L66 30 M34 40 L66 40" stroke="#a86b35" stroke-width="2"/>
+<path d="M20 52 L80 52 L76 64 L24 64Z" fill="#c98f5a"/>
+@table
+<path d="M20 44 L16 90 M80 44 L84 90 M34 52 L32 82 M66 52 L68 82" stroke-width="5"/><path d="M8 36 L92 36 L88 48 L12 48Z" fill="#c98f5a"/>
+<path d="M40 36 L40 22 L58 22 L58 36" fill="#fff"/><path d="M58 26 Q66 26 64 32 L58 32"/><path d="M46 18 Q44 12 48 8 M52 18 Q50 12 54 8" stroke-width="2"/>
+@lamp
+<path d="M50 52 L50 84"/><path d="M30 90 Q30 82 50 82 Q70 82 70 90Z" fill="#c9c9d6"/><path d="M34 14 L66 14 L80 52 L20 52Z" fill="#ffd166"/>
+<path d="M24 58 L18 66 M50 60 L50 70 M76 58 L82 66" stroke="#f2b84b" stroke-width="3"/><path d="M40 22 L36 42" stroke="#fff" stroke-width="3"/>
+@clock
+<circle cx="50" cy="54" r="34" fill="#fff"/><circle cx="50" cy="54" r="28" fill="none" stroke="#7ec8e3" stroke-width="2"/><path d="M50 54 L50 34 M50 54 L64 62" stroke-width="4"/><circle cx="50" cy="54" r="3" fill="#2a2733"/>
+<path d="M50 28 L50 31 M76 54 L73 54 M50 80 L50 77 M24 54 L27 54" stroke-width="2.5"/><path d="M22 26 Q24 14 36 16Z M78 26 Q76 14 64 16Z" fill="#ef6f6c"/><path d="M28 86 L22 94 M72 86 L78 94"/>
+@watch
+<rect x="38" y="4" width="24" height="26" rx="4" fill="#b07d56"/><rect x="38" y="70" width="24" height="26" rx="4" fill="#b07d56"/><circle cx="50" cy="50" r="24" fill="#ffd166"/><circle cx="50" cy="50" r="18" fill="#fff"/>
+<path d="M50 50 L50 38 M50 50 L58 54" stroke-width="3"/><path d="M74 46 L78 46 L78 54 L74 54" stroke-width="2.5"/>
+@key
+<circle cx="28" cy="50" r="18" fill="#ffd166"/><circle cx="28" cy="50" r="7" fill="#1d2340" stroke-width="2.5"/><path d="M46 46 L90 46 L90 54 L46 54Z" fill="#ffd166"/>
+<path d="M72 54 L72 66 L78 66 L78 54 M84 54 L84 62 L90 62 L90 54" fill="#ffd166"/>
+@cup
+<path d="M66 40 Q88 40 86 54 Q84 68 64 64"/><path d="M14 30 L72 30 L66 76 Q64 86 54 86 L32 86 Q22 86 20 76Z" fill="#7ec8e3"/>
+<path d="M30 46 L34 46 M42 56 L46 56 M30 66 L34 66 M54 46 L58 46" stroke="#fff" stroke-width="4"/><path d="M8 90 L78 90" stroke-width="2.5"/>
+@bottle
+<rect x="40" y="6" width="20" height="10" rx="2" fill="#ef6f6c"/><path d="M42 16 L58 16 L58 28 Q74 34 74 50 L74 86 Q74 92 68 92 L32 92 Q26 92 26 86 L26 50 Q26 34 42 28Z" fill="#bfe6f5"/>
+<path d="M26 56 L74 56 L74 74 L26 74Z" fill="#8cc084"/><path d="M34 40 L34 50 M34 80 L34 84" stroke="#fff" stroke-width="3"/>
+@bowl
+<path d="M8 42 L92 42 Q90 82 50 84 Q10 82 8 42Z" fill="#f4a259"/><path d="M14 54 Q50 62 86 54" stroke="#fff" stroke-width="3"/><path d="M36 84 L36 90 L64 90 L64 84"/>
+@plate
+<ellipse cx="50" cy="56" rx="42" ry="26" fill="#fff"/><ellipse cx="50" cy="54" rx="28" ry="15" fill="#e6f6fc" stroke-width="2"/><path d="M22 50 Q24 46 28 44" stroke="#7ec8e3" stroke-width="2"/>
+@fork
+<path d="M50 48 L50 92" stroke-width="7"/><path d="M50 48 L50 92" stroke="#c9c9d6" stroke-width="3"/><path d="M34 10 L34 34 Q34 48 50 48 Q66 48 66 34 L66 10 M45 10 L45 34 M55 10 L55 34" stroke-width="4"/>
+@knife
+<path d="M50 54 Q36 20 52 6 Q62 20 60 54Z" fill="#e1e1ea"/><path d="M52 14 L52 44" stroke="#fff" stroke-width="2"/><rect x="47" y="54" width="16" height="40" rx="5" fill="#b07d56"/><circle cx="55" cy="66" r="1.5" fill="#2a2733"/><circle cx="55" cy="80" r="1.5" fill="#2a2733"/>
+@spoon
+<ellipse cx="50" cy="28" rx="16" ry="22" fill="#e1e1ea"/><path d="M50 50 L50 94" stroke-width="8"/><path d="M50 50 L50 94" stroke="#e1e1ea" stroke-width="4"/><path d="M42 20 Q42 30 46 36" stroke="#fff" stroke-width="3"/>
+@pan
+<path d="M66 54 L94 40" stroke-width="9"/><path d="M66 54 L94 40" stroke="#b07d56" stroke-width="5"/><ellipse cx="38" cy="58" rx="32" ry="16" fill="#4a4458"/><ellipse cx="38" cy="56" rx="24" ry="10" fill="#6c6580" stroke="none"/>
+<ellipse cx="36" cy="56" rx="9" ry="6" fill="#fff"/><circle cx="36" cy="56" r="3.5" fill="#ffd166" stroke="none"/>
+@pot
+<path d="M14 44 L4 44 M86 44 L96 44" stroke-width="6"/><path d="M12 40 L88 40 L84 86 Q82 92 76 92 L24 92 Q18 92 16 86Z" fill="#c45a4a"/><path d="M8 36 L92 36 L92 42 L8 42Z" fill="#a8483a"/>
+<path d="M40 30 Q40 22 50 22 Q60 22 60 30" stroke-width="4"/><path d="M22 52 L24 78" stroke="#fff" stroke-width="3"/>
+@box
+<path d="M14 36 L50 22 L86 36 L86 78 L50 92 L14 78Z" fill="#d9a873"/><path d="M14 36 L50 50 L86 36 M50 50 L50 92"/><path d="M14 36 L50 50 L86 36 L50 22Z" fill="#e8c296"/>
+<path d="M32 29 L68 43 L68 54" stroke="#a86b35" stroke-width="3"/>
+@bag
+<path d="M34 36 Q34 12 50 12 Q66 12 66 36" stroke-width="5"/><path d="M16 36 L84 36 L90 90 L10 90Z" fill="#ef6f6c"/><path d="M16 50 L84 50" stroke="#fff" stroke-width="2"/><rect x="40" y="56" width="20" height="12" rx="2" fill="#ffd166"/>
+@book
+<path d="M50 22 Q30 12 10 18 L10 80 Q30 74 50 84 Q70 74 90 80 L90 18 Q70 12 50 22Z" fill="#fff"/><path d="M50 22 L50 84"/><path d="M10 80 L10 86 Q30 80 50 90 Q70 80 90 86 L90 80" fill="#7ec8e3"/>
+<path d="M18 32 Q30 28 42 34 M18 44 Q30 40 42 46 M18 56 Q30 52 42 58 M58 34 Q70 28 82 32 M58 46 Q70 40 82 44" stroke="#c9c9d6" stroke-width="2.5"/>
+@pen
+<path d="M66 12 L88 34 L36 86 L14 90 L18 68Z" fill="#7ec8e3"/><path d="M18 68 L36 86 M28 78 L14 90" /><path d="M58 20 L80 42" stroke-width="2.5"/><path d="M16 88 L14 90" stroke-width="5"/>
+<path d="M74 4 L94 24 L88 30 L68 10Z" fill="#4a78c2"/>
+@pencil
+<path d="M70 10 L90 30 L34 86 L14 66Z" fill="#ffd166"/><path d="M14 66 L34 86 L8 92Z" fill="#f4e0c0"/><path d="M8 92 L13 80 L20 87Z" fill="#2a2733"/>
+<path d="M70 10 L90 30 L96 24 Q98 18 92 12 L88 8 Q82 2 76 4Z" fill="#f7a8b8"/><path d="M24 76 L80 20" stroke="#f2b84b" stroke-width="2"/>
+@phone
+<rect x="26" y="6" width="48" height="88" rx="10" fill="#4a4458"/><rect x="31" y="16" width="38" height="64" rx="3" fill="#7ec8e3"/><circle cx="50" cy="87" r="3" fill="#c9c9d6" stroke="none"/>
+<path d="M38 28 L50 28 M38 38 L60 38 M38 48 L54 48" stroke="#fff" stroke-width="3"/><path d="M44 11 L56 11" stroke="#c9c9d6" stroke-width="2"/>
+@telephone
+<path d="M14 42 Q14 22 50 22 Q86 22 86 42 L74 48 L68 38 Q50 32 32 38 L26 48Z" fill="#ef6f6c"/><path d="M28 52 L72 52 L84 88 L16 88Z" fill="#ef6f6c"/>
+<circle cx="50" cy="70" r="11" fill="#fff"/><circle cx="50" cy="70" r="3" fill="#2a2733"/>
+@computer
+<rect x="10" y="12" width="80" height="54" rx="5" fill="#4a4458"/><rect x="16" y="18" width="68" height="42" rx="2" fill="#7ec8e3"/><path d="M42 66 L38 82 L62 82 L58 66" fill="#c9c9d6"/><path d="M26 86 L74 86" stroke-width="5"/>
+<path d="M24 28 L44 28 M24 36 L56 36 M24 44 L40 44" stroke="#fff" stroke-width="3"/>
+@laptop
+<path d="M18 20 L82 20 L82 64 L18 64Z" fill="#4a4458"/><rect x="23" y="25" width="54" height="34" fill="#8cc084"/><path d="M6 72 L18 64 L82 64 L94 72 L94 78 L6 78Z" fill="#c9c9d6"/><path d="M40 70 L60 70" stroke-width="2"/>
+<path d="M50 34 Q44 34 44 40 Q44 46 50 50 Q56 46 56 40 Q56 34 50 34Z" fill="#fff" stroke="none"/>
+@keyboard
+<rect x="6" y="30" width="88" height="42" rx="6" fill="#c9c9d6"/><path d="M14 40 L18 40 M24 40 L28 40 M34 40 L38 40 M44 40 L48 40 M54 40 L58 40 M64 40 L68 40 M74 40 L78 40 M84 40 L86 40 M16 50 L20 50 M26 50 L30 50 M36 50 L40 50 M46 50 L50 50 M56 50 L60 50 M66 50 L70 50 M76 50 L84 50 M30 62 L70 62" stroke-width="4"/>
+@camera
+<rect x="8" y="28" width="84" height="56" rx="8" fill="#4a4458"/><path d="M30 28 L36 16 L64 16 L70 28" fill="#4a4458"/><circle cx="50" cy="56" r="20" fill="#c9c9d6"/><circle cx="50" cy="56" r="12" fill="#4a78c2"/>
+<circle cx="45" cy="51" r="3" fill="#fff" stroke="none"/><rect x="72" y="34" width="12" height="7" rx="2" fill="#ffd166" stroke-width="2"/><circle cx="20" cy="38" r="3" fill="#ef6f6c" stroke="none"/>
+@TV
+<path d="M36 10 L50 24 L66 6" stroke-width="2.5"/><rect x="8" y="24" width="84" height="60" rx="10" fill="#b07d56"/><rect x="15" y="31" width="56" height="46" rx="8" fill="#7ec8e3"/>
+<circle cx="82" cy="42" r="4.5" fill="#ffd166"/><circle cx="82" cy="56" r="4.5" fill="#ffd166"/><path d="M24 92 L28 84 M76 92 L72 84" stroke-width="4"/><path d="M22 40 L34 52" stroke="#fff" stroke-width="3"/>
+@radio
+<path d="M24 32 L74 8" stroke-width="2.5"/><rect x="8" y="32" width="84" height="54" rx="10" fill="#ef6f6c"/><circle cx="34" cy="59" r="16" fill="#fff6e3"/>
+<path d="M26 52 L42 52 M24 59 L44 59 M26 66 L42 66" stroke-width="2"/><rect x="58" y="44" width="26" height="12" rx="2" fill="#fff6e3"/><path d="M66 44 L66 56" stroke="#ef6f6c" stroke-width="2"/><circle cx="64" cy="72" r="4" fill="#ffd166"/><circle cx="78" cy="72" r="4" fill="#ffd166"/>
+@umbrella
+<path d="M50 50 L50 82 Q50 92 40 92 Q32 92 32 84" stroke-width="4"/><path d="M6 50 Q8 12 50 12 Q92 12 94 50 Q86 42 78 50 Q70 42 62 50 Q56 42 50 50 Q44 42 38 50 Q30 42 22 50 Q14 42 6 50Z" fill="#ef6f6c"/>
+<path d="M50 12 Q36 28 38 50 M50 12 Q64 28 62 50" stroke-width="2"/><path d="M50 12 L50 6"/>
+@mirror
+<ellipse cx="50" cy="44" rx="30" ry="38" fill="#c98f5a"/><ellipse cx="50" cy="44" rx="23" ry="31" fill="#d6f1fa"/><path d="M36 30 L50 16 M38 46 L58 26" stroke="#fff" stroke-width="4"/><path d="M42 82 L40 94 L60 94 L58 82" fill="#c98f5a"/>
+@towel
+<path d="M14 18 L86 18" stroke-width="5"/><path d="M24 18 L76 18 L76 86 L24 86Z" fill="#7ec8e3"/><path d="M24 70 L76 70 M24 76 L76 76" stroke="#fff" stroke-width="3"/><path d="M28 86 L28 92 M36 86 L36 92 M44 86 L44 92 M52 86 L52 92 M60 86 L60 92 M68 86 L68 92" stroke-width="2"/>
+@soap
+<circle cx="74" cy="20" r="8" fill="#e6f6fc" stroke-width="2"/><circle cx="58" cy="12" r="5" fill="#e6f6fc" stroke-width="2"/><circle cx="86" cy="36" r="4" fill="#e6f6fc" stroke-width="2"/>
+<path d="M12 48 Q12 34 28 34 L72 34 Q88 34 88 48 L88 70 Q88 84 72 84 L28 84 Q12 84 12 70Z" fill="#f7a8b8"/><path d="M26 44 Q36 40 46 44" stroke="#fff" stroke-width="4"/>
+@bath
+<path d="M24 84 L20 94 M76 84 L80 94" stroke-width="4"/><path d="M20 14 Q20 6 28 6 L34 6" stroke-width="4"/><path d="M34 6 L34 14" stroke-width="3"/>
+<circle cx="30" cy="44" r="7" fill="#fff" stroke-width="2"/><circle cx="46" cy="40" r="9" fill="#fff" stroke-width="2"/><circle cx="64" cy="42" r="8" fill="#fff" stroke-width="2"/><circle cx="78" cy="46" r="6" fill="#fff" stroke-width="2"/>
+<path d="M6 50 L94 50 L88 76 Q86 86 74 86 L26 86 Q14 86 12 76Z" fill="#7ec8e3"/><path d="M4 50 L96 50" stroke-width="5"/>
+@shower
+<path d="M20 94 L20 20 Q20 8 34 8 L56 8 Q62 8 62 16 L62 24" stroke-width="5"/><path d="M48 24 L76 24 L72 34 L52 34Z" fill="#c9c9d6"/>
+<path d="M54 42 L52 50 M62 40 L62 50 M70 42 L72 50 M52 60 L50 68 M62 58 L62 68 M72 60 L74 68 M56 78 L54 86 M68 78 L70 86" stroke="#4a78c2" stroke-width="3"/>
+@toilet
+<path d="M24 10 L60 10 L60 40 L24 40Z" fill="#fff"/><path d="M14 46 L86 46 Q84 70 60 72 L64 92 L36 92 L40 72 Q16 70 14 46Z" fill="#fff"/><path d="M12 42 L88 42 L88 48 L12 48Z" fill="#e1e1ea"/><path d="M48 18 L56 18" stroke-width="4"/>
+@fridge
+<rect x="20" y="6" width="60" height="88" rx="8" fill="#e6f6fc"/><path d="M20 38 L80 38"/><path d="M28 16 L28 30 M28 46 L28 64" stroke-width="5"/>
+<circle cx="64" cy="20" r="5" fill="#ef6f6c" stroke-width="2"/><rect x="56" y="50" width="12" height="10" fill="#ffd166" stroke-width="2"/><path d="M30 94 L30 98 M70 94 L70 98"/>
+@oven
+<rect x="12" y="10" width="76" height="82" rx="6" fill="#c9c9d6"/><path d="M12 30 L88 30"/><circle cx="26" cy="20" r="4" fill="#4a4458"/><circle cx="40" cy="20" r="4" fill="#4a4458"/><circle cx="74" cy="20" r="4" fill="#ef6f6c"/>
+<rect x="22" y="40" width="56" height="40" rx="4" fill="#4a4458"/><rect x="28" y="46" width="44" height="28" rx="2" fill="#f4a259" stroke="none" opacity=".8"/><path d="M28 36 L72 36" stroke-width="4"/>
+@letter
+<rect x="8" y="22" width="84" height="58" rx="4" fill="#fff"/><path d="M8 24 L50 56 L92 24" fill="#fff6e3"/><path d="M8 78 L38 50 M92 78 L62 50" stroke-width="2"/>
+<rect x="70" y="28" width="14" height="16" fill="#ef6f6c" stroke-width="2"/>
+@card
+<rect x="10" y="20" width="80" height="58" rx="5" fill="#fff6e3" transform="rotate(-6 50 49)"/><path d="M28 40 Q28 32 36 32 Q44 32 44 40 Q44 48 36 56 Q28 48 28 40Z" fill="#ef6f6c" transform="rotate(-6 50 49)"/>
+<path d="M54 36 L78 34 M54 46 L76 44 M54 56 L70 55" stroke="#c9c9d6" stroke-width="3"/>
+@gift
+<path d="M50 30 Q30 4 22 18 Q18 30 50 30 Q82 30 78 18 Q70 4 50 30Z" fill="#ef6f6c"/><rect x="12" y="30" width="76" height="18" fill="#7ec8e3"/><rect x="18" y="48" width="64" height="42" fill="#7ec8e3"/>
+<path d="M44 30 L44 90 L56 90 L56 30Z" fill="#ef6f6c"/>
+@ball
+<circle cx="50" cy="50" r="38" fill="#fff"/><path d="M50 36 L63 45 L58 60 L42 60 L37 45Z" fill="#2a2733"/><path d="M50 36 L50 12 M63 45 L84 38 M58 60 L72 80 M42 60 L28 80 M37 45 L16 38" stroke-width="2.5"/>
+<path d="M44 12 L50 12 L56 13 M14 44 L16 38 L20 30 M24 78 L28 80 L36 86 M64 86 L72 80 L76 78 M80 30 L84 38 L86 44" stroke-width="4"/>
+@toy
+<circle cx="28" cy="24" r="10" fill="#c98f5a"/><circle cx="72" cy="24" r="10" fill="#c98f5a"/><ellipse cx="50" cy="72" rx="24" ry="22" fill="#c98f5a"/><ellipse cx="50" cy="74" rx="12" ry="12" fill="#f2c9a0"/>
+<circle cx="50" cy="38" r="22" fill="#c98f5a"/><ellipse cx="50" cy="46" rx="9" ry="7" fill="#f2c9a0"/><circle cx="50" cy="43" r="3" fill="#2a2733"/><circle cx="42" cy="34" r="3" fill="#2a2733" stroke="none"/><circle cx="58" cy="34" r="3" fill="#2a2733" stroke="none"/>
+<path d="M40 62 L60 62 L50 68Z" fill="#ef6f6c"/>
+@guitar
+<path d="M58 42 L84 12" stroke-width="7"/><path d="M58 42 L84 12" stroke="#8a5a3b" stroke-width="3"/><path d="M80 8 L92 4 L96 14 L88 18Z" fill="#8a5a3b"/>
+<path d="M50 34 Q62 30 66 42 Q70 54 60 58 Q64 72 52 84 Q36 98 20 84 Q6 70 18 56 Q12 46 22 40 Q32 36 38 44 Q42 34 50 34Z" fill="#f4a259"/><circle cx="44" cy="62" r="7" fill="#5a3420"/><path d="M30 76 L38 68" stroke-width="5"/>
+@piano
+<path d="M8 30 L92 30 L92 80 L8 80Z" fill="#fff"/><path d="M20 30 L20 80 M32 30 L32 80 M44 30 L44 80 M56 30 L56 80 M68 30 L68 80 M80 30 L80 80" stroke-width="2"/>
+<path d="M17 30 L23 30 L23 58 L17 58Z M29 30 L35 30 L35 58 L29 58Z M53 30 L59 30 L59 58 L53 58Z M65 30 L71 30 L71 58 L65 58Z M77 30 L83 30 L83 58 L77 58Z" fill="#2a2733" stroke-width="1.5"/><path d="M8 24 L92 24" stroke-width="6"/>
+@drum
+<path d="M14 30 L14 72 Q14 86 50 86 Q86 86 86 72 L86 30" fill="#ef6f6c"/><ellipse cx="50" cy="30" rx="36" ry="12" fill="#fff6e3"/><path d="M14 46 L30 80 L46 46 L62 84 L78 46 L86 62" stroke="#fff" stroke-width="2.5"/>
+<path d="M34 6 L48 26 M74 4 L58 24" stroke="#b07d56" stroke-width="5"/><circle cx="34" cy="6" r="4" fill="#fff6e3"/><circle cx="74" cy="4" r="4" fill="#fff6e3"/>
+@bell
+<path d="M50 10 L50 18" stroke-width="4"/><path d="M50 18 Q26 18 24 48 L22 68 L12 78 L88 78 L78 68 L76 48 Q74 18 50 18Z" fill="#ffd166"/><circle cx="50" cy="84" r="7" fill="#f2b84b"/>
+<path d="M34 36 Q32 48 32 58" stroke="#fff" stroke-width="4"/><path d="M8 40 Q4 50 8 60 M92 40 Q96 50 92 60" stroke-width="2"/>
+@flag
+<path d="M18 94 L18 8" stroke-width="5"/><circle cx="18" cy="8" r="4" fill="#ffd166"/><path d="M20 14 Q40 6 56 14 Q72 22 88 14 L88 52 Q72 60 56 52 Q40 44 20 52Z" fill="#ef6f6c"/><path d="M40 24 L46 36 L34 36Z" fill="#fff" stroke="none"/>
+@map
+<path d="M8 20 L34 10 L66 20 L92 10 L92 80 L66 90 L34 80 L8 90Z" fill="#fff6e3"/><path d="M34 10 L34 80 M66 20 L66 90"/><path d="M14 60 Q26 40 44 54 Q56 66 70 44 Q78 34 86 40" stroke="#ef6f6c" stroke-width="2.5" stroke-dasharray="4 4"/>
+<path d="M80 36 L88 44 M88 36 L80 44" stroke="#ef6f6c" stroke-width="3.5"/><path d="M16 30 Q22 24 26 32 Q20 38 16 30Z" fill="#8cc084" stroke-width="2"/>
+@ticket
+<path d="M8 28 L92 28 L92 42 Q84 44 84 50 Q84 56 92 58 L92 72 L8 72 L8 58 Q16 56 16 50 Q16 44 8 42Z" fill="#ffd166"/><path d="M66 30 L66 70" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M22 42 L54 42 M22 52 L48 52 M22 60 L40 60" stroke-width="2.5"/><path d="M78 44 L80 48 L84 48 L81 51 L82 55 L78 53 L74 55 L75 51 L72 48 L76 48Z" fill="#ef6f6c" stroke-width="1.5"/>
+@coin
+<circle cx="50" cy="50" r="36" fill="#ffd166"/><circle cx="50" cy="50" r="27" fill="none" stroke="#f2b84b" stroke-width="2.5"/><path d="M56 36 Q50 32 44 36 Q40 42 48 46 Q58 50 54 58 Q48 64 42 60 M50 30 L50 70" stroke-width="3.5"/>
+@money
+<rect x="14" y="34" width="76" height="44" rx="4" fill="#8cc084" transform="rotate(-8 52 56)"/><rect x="8" y="26" width="76" height="44" rx="4" fill="#a8d5a0"/><circle cx="46" cy="48" r="12" fill="#fff6e3"/>
+<path d="M49 42 Q46 40 43 42 Q41 46 46 48 Q51 50 49 54 Q46 56 43 54 M46 38 L46 58" stroke-width="2.5"/><path d="M16 34 L22 34 M70 62 L76 62" stroke-width="3"/>
+@newspaper
+<path d="M14 16 L86 16 L86 84 Q86 90 80 90 L14 90Z" fill="#fff"/><path d="M22 28 L78 28" stroke-width="5"/><rect x="22" y="38" width="26" height="22" fill="#7ec8e3" stroke-width="2"/>
+<path d="M56 40 L78 40 M56 48 L78 48 M56 56 L78 56 M22 68 L78 68 M22 76 L70 76" stroke="#c9c9d6" stroke-width="3"/>
+@glass
+<path d="M24 14 L76 14 L70 88 L30 88Z" fill="#e6f6fc"/><path d="M27 40 L73 40 L70 86 L30 86Z" fill="#7ec8e3" stroke="none" opacity=".7"/><path d="M26 40 L74 40" stroke-width="2"/><path d="M34 22 L36 34 M38 52 L40 76" stroke="#fff" stroke-width="3.5"/>
+@brush
+<path d="M50 58 L50 94" stroke-width="9"/><path d="M50 58 L50 94" stroke="#b07d56" stroke-width="5"/><rect x="28" y="40" width="44" height="18" rx="3" fill="#c9c9d6"/>
+<path d="M30 40 L28 10 M38 40 L37 8 M46 40 L46 6 M54 40 L54 6 M62 40 L63 8 M70 40 L72 10" stroke="#ef6f6c" stroke-width="4"/>
+@button
+<circle cx="50" cy="50" r="36" fill="#ef6f6c"/><circle cx="50" cy="50" r="27" fill="none" stroke="#c45a4a" stroke-width="2.5"/><circle cx="41" cy="41" r="5" fill="#fff6e3"/><circle cx="59" cy="41" r="5" fill="#fff6e3"/><circle cx="41" cy="59" r="5" fill="#fff6e3"/><circle cx="59" cy="59" r="5" fill="#fff6e3"/>
+@battery
+<rect x="10" y="28" width="74" height="44" rx="6" fill="#c9c9d6"/><rect x="84" y="40" width="8" height="20" rx="2" fill="#4a4458"/><rect x="16" y="34" width="44" height="32" rx="3" fill="#8cc084" stroke="none"/>
+<path d="M46 38 L36 52 L48 52 L40 64" stroke-width="3.5" stroke="#fff"/>
+@bin
+<path d="M18 26 L82 26 L74 90 L26 90Z" fill="#8cc084"/><path d="M12 20 L88 20 L88 28 L12 28Z" fill="#5b9a68"/><path d="M40 20 L40 12 L60 12 L60 20" stroke-width="4"/><path d="M38 38 L40 80 M50 38 L50 80 M62 38 L60 80" stroke-width="2.5"/>
+@tablet
+<rect x="14" y="10" width="72" height="80" rx="8" fill="#4a4458"/><rect x="20" y="16" width="60" height="64" rx="3" fill="#f7a8b8"/><circle cx="50" cy="85" r="2.5" fill="#c9c9d6" stroke="none"/><circle cx="44" cy="40" r="8" fill="#ffd166" stroke="none"/><path d="M22 76 L42 56 L54 68 L64 58 L78 72 L78 78 L22 78Z" fill="#8cc084" stroke-width="2"/>
+@carpet
+<path d="M14 30 L86 22 L92 74 L8 82Z" fill="#ef6f6c"/><path d="M24 38 L76 32 L80 66 L20 72Z" fill="#ffd166" stroke-width="2"/><path d="M50 40 L60 52 L50 64 L40 52Z" fill="#7ec8e3" stroke-width="2"/>
+<path d="M8 82 L4 88 M16 81 L13 88 M86 22 L88 16 M78 23 L80 16" stroke-width="2"/>
+@curtain
+<path d="M8 10 L92 10" stroke-width="5"/><path d="M12 12 Q16 40 14 92 L40 92 Q30 60 44 40 Q38 24 44 12Z" fill="#b886c8"/><path d="M88 12 Q84 40 86 92 L60 92 Q70 60 56 40 Q62 24 56 12Z" fill="#b886c8"/>
+<path d="M22 20 L24 80 M78 20 L76 80" stroke-width="2"/><path d="M36 40 L50 42 M64 40 L50 42" stroke="#ffd166" stroke-width="4"/>

@@ -337,27 +337,31 @@ func (s *Server) handleProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// heatmap: per local day for the last 53 weeks
+	// heatmap: per local day for the last 53 weeks.
+	// Активность = ответы в темах + слова в играх (actCTE), чтобы карта, серии дней
+	// и распределение по часам учитывали и игры. avgScore — только по темам
+	// (у игр нет оценки 1–10), games — сколько из count пришлось на игры.
 	type day struct {
 		Date     string   `json:"date"`
 		Count    int      `json:"count"`
 		Correct  int      `json:"correct"`
+		Games    int      `json:"games"`
 		AvgScore *float64 `json:"avgScore"`
 		Minutes  float64  `json:"minutes"`
 	}
 	days := []day{}
-	rows, err := s.db.Query(ctx, `
-		SELECT to_char((created_at AT TIME ZONE $2)::date, 'YYYY-MM-DD'), count(*), count(*) FILTER (WHERE is_correct),
-		       round(avg(score)::numeric,1)::float8, round(sum(duration_ms)/60000.0, 1)::float8
-		FROM attempts WHERE user_id=$1 AND created_at > now() - interval '380 days'
-		GROUP BY 1 ORDER BY 1`, uid, tz)
+	rows, err := s.db.Query(ctx, actCTE+`
+		SELECT to_char((at AT TIME ZONE $2)::date, 'YYYY-MM-DD'), sum(n)::int, sum(ok)::int, sum(game)::int,
+		       round(avg(score)::numeric,1)::float8, round(sum(dur)/60000.0, 1)::float8
+		FROM act WHERE at > now() - interval '380 days'
+		GROUP BY 1 HAVING sum(n) > 0 ORDER BY 1`, uid, tz)
 	if err != nil {
 		s.fail(w, err)
 		return
 	}
 	for rows.Next() {
 		var d day
-		if err := rows.Scan(&d.Date, &d.Count, &d.Correct, &d.AvgScore, &d.Minutes); err != nil {
+		if err := rows.Scan(&d.Date, &d.Count, &d.Correct, &d.Games, &d.AvgScore, &d.Minutes); err != nil {
 			rows.Close()
 			s.fail(w, err)
 			return
@@ -368,7 +372,7 @@ func (s *Server) handleProfile(w http.ResponseWriter, r *http.Request) {
 
 	// day streaks (all time)
 	var allDays []time.Time
-	rows, err = s.db.Query(ctx, `SELECT DISTINCT (created_at AT TIME ZONE $2)::date d FROM attempts WHERE user_id=$1 ORDER BY d`, uid, tz)
+	rows, err = s.db.Query(ctx, actCTE+`SELECT DISTINCT (at AT TIME ZONE $2)::date d FROM act WHERE n > 0 ORDER BY d`, uid, tz)
 	if err != nil {
 		s.fail(w, err)
 		return
@@ -386,8 +390,8 @@ func (s *Server) handleProfile(w http.ResponseWriter, r *http.Request) {
 	// hour-of-day and weekday distribution
 	hours := make([]int, 24)
 	weekdays := make([]int, 7) // 0 = Monday
-	rows, err = s.db.Query(ctx, `SELECT extract(hour FROM created_at AT TIME ZONE $2)::int, extract(isodow FROM created_at AT TIME ZONE $2)::int, count(*)
-		FROM attempts WHERE user_id=$1 GROUP BY 1,2`, uid, tz)
+	rows, err = s.db.Query(ctx, actCTE+`SELECT extract(hour FROM at AT TIME ZONE $2)::int, extract(isodow FROM at AT TIME ZONE $2)::int, sum(n)::int
+		FROM act WHERE n > 0 GROUP BY 1,2`, uid, tz)
 	if err != nil {
 		s.fail(w, err)
 		return
@@ -430,14 +434,36 @@ func (s *Server) handleProfile(w http.ResponseWriter, r *http.Request) {
 
 	var firstAt *time.Time
 	var activeDays int
-	_ = s.db.QueryRow(ctx, `SELECT min(created_at), count(DISTINCT (created_at AT TIME ZONE $2)::date) FROM attempts WHERE user_id=$1`, uid, tz).Scan(&firstAt, &activeDays)
+	var gameMs int64
+	_ = s.db.QueryRow(ctx, actCTE+`SELECT min(at), count(DISTINCT (at AT TIME ZONE $2)::date), coalesce(sum(dur) FILTER (WHERE n=0),0)::bigint
+		FROM act`, uid, tz).Scan(&firstAt, &activeDays, &gameMs)
+
+	gsum, err := s.gameSummaries(ctx, uid)
+	if err != nil {
+		s.fail(w, err)
+		return
+	}
 
 	writeJSON(w, 200, map[string]any{
 		"user": u, "totals": tot, "skills": skills, "heatmap": days,
 		"dayStreak": curDay, "bestDayStreak": bestDay, "activeDays": activeDays, "firstAttemptAt": firstAt,
 		"hours": hours, "weekdays": weekdays, "topics": tsum,
+		"games": gsum, "gameDurationMs": gameMs,
 	})
 }
+
+// actCTE — единая лента активности пользователя ($1) для профиля:
+//   - ответы в темах (n=1, ok — верно, score, dur — время ответа);
+//   - слова в играх (n=1, ok — сбито, game=1);
+//   - партии игр (n=0): только чтобы учесть их длительность в минутах.
+const actCTE = `WITH act AS (
+	SELECT created_at AS at, 1 AS n, is_correct::int AS ok, 0 AS game, score::float8 AS score, duration_ms::bigint AS dur
+	FROM attempts WHERE user_id=$1
+	UNION ALL
+	SELECT created_at, 1, hit::int, 1, NULL, 0 FROM game_events WHERE user_id=$1
+	UNION ALL
+	SELECT started_at, 0, 0, 0, NULL, duration_ms::bigint FROM game_sessions WHERE user_id=$1
+) `
 
 // dayStreaks: current streak counts today or yesterday as still alive.
 func dayStreaks(days []time.Time, now time.Time) (int, int) {

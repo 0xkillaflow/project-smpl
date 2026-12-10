@@ -1,0 +1,91 @@
+# Мультяшные картинки слов. Формат: "@слово", затем SVG-разметка (viewBox 0 0 100 100).
+# Обводка по умолчанию задаётся обёрткой в UI (тёмные чернила, 3px, скруглённые концы, fill="none"),
+# поэтому здесь указываются только заливки и отличия. "@a=b" — использовать картинку слова b.
+@cat
+<path d="M27 42 L24 13 L45 29Z" fill="#f4a259"/><path d="M73 42 L76 13 L55 29Z" fill="#f4a259"/><path d="M29 20 L32 33 M71 20 L68 33" stroke="#ef6f6c" stroke-width="3"/>
+<ellipse cx="50" cy="54" rx="31" ry="27" fill="#f4a259"/><path d="M42 30 L44 38 M50 28 L50 37 M58 30 L56 38" stroke-width="2.5"/>
+<circle cx="39" cy="51" r="4" fill="#2a2733" stroke="none"/><circle cx="61" cy="51" r="4" fill="#2a2733" stroke="none"/><circle cx="40.5" cy="49.5" r="1.3" fill="#fff" stroke="none"/><circle cx="62.5" cy="49.5" r="1.3" fill="#fff" stroke="none"/>
+<path d="M46 59 L54 59 L50 64Z" fill="#ef6f6c"/><path d="M50 64 Q46 70 41 66 M50 64 Q54 70 59 66"/><path d="M14 56 L32 59 M15 66 L32 63 M86 56 L68 59 M85 66 L68 63" stroke-width="2"/>
+@dog
+<ellipse cx="23" cy="47" rx="10" ry="21" fill="#8a5a3b" transform="rotate(18 23 47)"/><ellipse cx="77" cy="47" rx="10" ry="21" fill="#8a5a3b" transform="rotate(-18 77 47)"/>
+<ellipse cx="50" cy="50" rx="27" ry="29" fill="#d9a873"/><ellipse cx="60" cy="40" rx="8" ry="9" fill="#8a5a3b" stroke="none"/>
+<circle cx="40" cy="44" r="4" fill="#2a2733" stroke="none"/><circle cx="60" cy="44" r="4" fill="#2a2733" stroke="none"/><circle cx="41.5" cy="42.5" r="1.3" fill="#fff" stroke="none"/><circle cx="61.5" cy="42.5" r="1.3" fill="#fff" stroke="none"/>
+<ellipse cx="50" cy="58" rx="7" ry="5" fill="#2a2733"/><path d="M50 63 L50 67 M41 67 Q50 74 59 67"/><path d="M46 70 Q50 82 54 70" fill="#ef6f6c"/>
+@bird
+<path d="M22 58 L6 48 L10 66Z" fill="#4a78c2"/><path d="M20 60 Q20 30 50 30 Q76 30 79 52 Q80 76 50 77 Q28 77 20 60Z" fill="#7ec8e3"/>
+<path d="M38 52 Q52 44 62 60 Q48 68 38 52Z" fill="#4a78c2"/><path d="M78 44 L93 49 L78 54Z" fill="#ffd166"/>
+<circle cx="67" cy="43" r="4" fill="#2a2733" stroke="none"/><circle cx="68.3" cy="41.7" r="1.3" fill="#fff" stroke="none"/><path d="M45 77 L42 90 M57 77 L60 90 M37 90 L47 90 M55 90 L65 90"/>
+<path d="M44 31 Q46 20 54 22 Q50 26 52 31" fill="#4a78c2"/>
+@fish
+<path d="M66 50 L88 30 L84 50 L88 70Z" fill="#ef6f6c"/><path d="M14 50 Q38 22 70 40 Q74 50 70 60 Q38 78 14 50Z" fill="#f4a259"/>
+<path d="M40 30 Q50 22 58 34" fill="#ef6f6c"/><circle cx="29" cy="46" r="4" fill="#2a2733" stroke="none"/><circle cx="30.3" cy="44.7" r="1.3" fill="#fff" stroke="none"/>
+<path d="M18 56 Q22 58 26 56" stroke-width="2.5"/><path d="M44 40 Q50 50 44 60 M54 42 Q60 50 54 58" stroke-width="2.5"/><circle cx="10" cy="30" r="4" stroke-width="2"/><circle cx="16" cy="18" r="2.5" stroke-width="2"/>
+@horse
+<path d="M36 22 L31 6 L45 16Z" fill="#b07d56"/><path d="M64 22 L69 6 L55 16Z" fill="#b07d56"/>
+<path d="M34 24 Q50 8 66 24 L64 68 Q62 91 50 91 Q38 91 36 68Z" fill="#b07d56"/><path d="M43 13 Q50 3 57 13 Q53 22 50 32 Q47 22 43 13Z" fill="#5a3b28"/>
+<ellipse cx="50" cy="76" rx="14" ry="12" fill="#e3b98d"/><ellipse cx="44" cy="78" rx="2.5" ry="3" fill="#2a2733" stroke="none"/><ellipse cx="56" cy="78" rx="2.5" ry="3" fill="#2a2733" stroke="none"/>
+<circle cx="40" cy="42" r="4" fill="#2a2733" stroke="none"/><circle cx="60" cy="42" r="4" fill="#2a2733" stroke="none"/><circle cx="41.3" cy="40.7" r="1.3" fill="#fff" stroke="none"/><circle cx="61.3" cy="40.7" r="1.3" fill="#fff" stroke="none"/>
+@cow
+<path d="M32 26 Q20 20 22 8 M68 26 Q80 20 78 8" stroke-width="6" stroke="#2a2733"/><path d="M32 26 Q20 20 22 8 M68 26 Q80 20 78 8" stroke-width="3" stroke="#f4e7c8"/>
+<ellipse cx="18" cy="38" rx="13" ry="6" fill="#fff"/><ellipse cx="82" cy="38" rx="13" ry="6" fill="#fff"/>
+<path d="M29 26 Q50 16 71 26 L69 64 L31 64Z" fill="#fff"/><path d="M55 23 Q68 24 69 38 Q59 42 53 32Z" fill="#2a2733"/><path d="M30 46 Q38 48 36 58 L31 58Z" fill="#2a2733"/>
+<ellipse cx="50" cy="70" rx="23" ry="15" fill="#f7a8b8"/><ellipse cx="42" cy="70" rx="3" ry="4.5" fill="#2a2733" stroke="none"/><ellipse cx="58" cy="70" rx="3" ry="4.5" fill="#2a2733" stroke="none"/>
+<circle cx="41" cy="44" r="4" fill="#2a2733" stroke="none"/><circle cx="59" cy="44" r="4" fill="#2a2733" stroke="none"/>
+@pig
+<path d="M26 36 L23 14 L43 27Z" fill="#f7a8b8"/><path d="M74 36 L77 14 L57 27Z" fill="#f7a8b8"/><circle cx="50" cy="55" r="32" fill="#f7a8b8"/>
+<ellipse cx="50" cy="63" rx="15" ry="11" fill="#f48aa5"/><ellipse cx="45" cy="63" rx="2.5" ry="4.5" fill="#2a2733" stroke="none"/><ellipse cx="55" cy="63" rx="2.5" ry="4.5" fill="#2a2733" stroke="none"/>
+<circle cx="39" cy="45" r="4" fill="#2a2733" stroke="none"/><circle cx="61" cy="45" r="4" fill="#2a2733" stroke="none"/><circle cx="28" cy="58" r="4" fill="#ef6f6c" stroke="none" opacity=".5"/><circle cx="72" cy="58" r="4" fill="#ef6f6c" stroke="none" opacity=".5"/>
+@sheep
+<path d="M36 74 L36 91 M64 74 L64 91" stroke-width="6"/>
+<g fill="#fff"><circle cx="30" cy="40" r="14"/><circle cx="50" cy="30" r="15"/><circle cx="70" cy="40" r="14"/><circle cx="74" cy="59" r="13"/><circle cx="26" cy="59" r="13"/><circle cx="50" cy="68" r="15"/></g>
+<circle cx="50" cy="50" r="24" fill="#fff" stroke="none"/><ellipse cx="33" cy="47" rx="8" ry="4" fill="#4a4458"/><ellipse cx="67" cy="47" rx="8" ry="4" fill="#4a4458"/>
+<ellipse cx="50" cy="52" rx="14" ry="17" fill="#4a4458"/><circle cx="44" cy="49" r="3" fill="#fff" stroke="none"/><circle cx="56" cy="49" r="3" fill="#fff" stroke="none"/><path d="M45 61 Q50 64 55 61" stroke="#fff" stroke-width="2"/>
+@frog
+<ellipse cx="50" cy="62" rx="35" ry="25" fill="#8cc084"/><circle cx="33" cy="38" r="12" fill="#8cc084"/><circle cx="67" cy="38" r="12" fill="#8cc084"/>
+<circle cx="33" cy="38" r="6.5" fill="#fff"/><circle cx="67" cy="38" r="6.5" fill="#fff"/><circle cx="34" cy="39" r="3.2" fill="#2a2733" stroke="none"/><circle cx="68" cy="39" r="3.2" fill="#2a2733" stroke="none"/>
+<path d="M30 63 Q50 78 70 63"/><circle cx="27" cy="57" r="4" fill="#ef6f6c" stroke="none" opacity=".5"/><circle cx="73" cy="57" r="4" fill="#ef6f6c" stroke="none" opacity=".5"/><path d="M45 48 L46 50 M55 48 L54 50" stroke-width="2"/>
+@bee
+<ellipse cx="40" cy="30" rx="12" ry="17" fill="#e6f6fc" transform="rotate(-25 40 30)"/><ellipse cx="62" cy="28" rx="12" ry="17" fill="#e6f6fc" transform="rotate(25 62 28)"/>
+<path d="M79 58 L92 58" stroke-width="3"/><ellipse cx="50" cy="58" rx="31" ry="22" fill="#ffd166"/>
+<path d="M45 37 Q40 58 45 79 M60 38 Q55 58 60 78" stroke-width="7"/><circle cx="29" cy="54" r="4" fill="#2a2733" stroke="none"/><path d="M24 64 Q29 68 34 64"/>
+<path d="M30 38 Q26 26 20 24 M36 37 Q36 24 32 18" stroke-width="2"/><circle cx="20" cy="24" r="2" fill="#2a2733"/><circle cx="32" cy="18" r="2" fill="#2a2733"/>
+@spider
+<path d="M50 4 L50 34" stroke-width="1.5"/><path d="M48 48 L22 30 L12 44 M48 50 L18 50 L8 64 M48 54 L22 66 L16 82 M48 56 L32 76 L30 92 M52 48 L78 30 L88 44 M52 50 L82 50 L92 64 M52 54 L78 66 L84 82 M52 56 L68 76 L70 92"/>
+<circle cx="50" cy="52" r="19" fill="#4a4458"/><circle cx="43" cy="48" r="5.5" fill="#fff"/><circle cx="57" cy="48" r="5.5" fill="#fff"/><circle cx="44" cy="49" r="2.6" fill="#2a2733" stroke="none"/><circle cx="58" cy="49" r="2.6" fill="#2a2733" stroke="none"/>
+<path d="M44 59 Q50 64 56 59" stroke="#fff" stroke-width="2"/>
+@snake
+<path d="M22 84 Q8 68 30 62 Q62 58 62 44 Q62 30 42 30 Q30 30 30 22" stroke-width="17"/><path d="M22 84 Q8 68 30 62 Q62 58 62 44 Q62 30 42 30 Q30 30 30 22" stroke="#8cc084" stroke-width="11"/>
+<path d="M20 70 L26 70 M38 60 L42 64 M56 52 L60 48 M54 34 L58 32" stroke="#5b9a68" stroke-width="3"/>
+<ellipse cx="32" cy="17" rx="14" ry="10" fill="#8cc084"/><circle cx="28" cy="13" r="3" fill="#2a2733" stroke="none"/><circle cx="38" cy="13" r="3" fill="#2a2733" stroke="none"/>
+<path d="M18 19 L9 21 M9 21 L4 17 M9 21 L4 25" stroke="#ef6f6c" stroke-width="2.5"/>
+@lion
+<circle cx="50" cy="51" r="39" fill="#d9822b" stroke-dasharray="11 5"/><circle cx="31" cy="31" r="8" fill="#ffd166"/><circle cx="69" cy="31" r="8" fill="#ffd166"/>
+<circle cx="50" cy="55" r="25" fill="#ffd166"/><circle cx="41" cy="50" r="3.8" fill="#2a2733" stroke="none"/><circle cx="59" cy="50" r="3.8" fill="#2a2733" stroke="none"/>
+<path d="M45 59 L55 59 L50 64Z" fill="#8a5a3b"/><path d="M50 64 Q45 70 40 66 M50 64 Q55 70 60 66"/>
+@elephant
+<ellipse cx="22" cy="44" rx="19" ry="23" fill="#b8b8cc"/><ellipse cx="78" cy="44" rx="19" ry="23" fill="#b8b8cc"/><ellipse cx="22" cy="44" rx="10" ry="14" fill="#f7a8b8" stroke="none" opacity=".6"/><ellipse cx="78" cy="44" rx="10" ry="14" fill="#f7a8b8" stroke="none" opacity=".6"/>
+<path d="M50 56 Q50 82 64 86" stroke-width="16"/><path d="M50 56 Q50 82 64 86" stroke="#cfcfde" stroke-width="10"/>
+<circle cx="50" cy="42" r="25" fill="#cfcfde"/><circle cx="41" cy="40" r="4" fill="#2a2733" stroke="none"/><circle cx="59" cy="40" r="4" fill="#2a2733" stroke="none"/><path d="M56 74 L60 72 M52 68 L56 66" stroke-width="2"/>
+@monkey
+<circle cx="21" cy="49" r="11" fill="#b07d56"/><circle cx="79" cy="49" r="11" fill="#b07d56"/><circle cx="21" cy="49" r="5" fill="#f2c9a0" stroke="none"/><circle cx="79" cy="49" r="5" fill="#f2c9a0" stroke="none"/>
+<circle cx="50" cy="50" r="31" fill="#b07d56"/><path d="M50 44 Q40 28 31 42 Q25 56 36 67 Q50 81 64 67 Q75 56 69 42 Q60 28 50 44Z" fill="#f2c9a0"/>
+<circle cx="41" cy="47" r="4" fill="#2a2733" stroke="none"/><circle cx="59" cy="47" r="4" fill="#2a2733" stroke="none"/><path d="M47 58 L47.5 59 M53 58 L52.5 59" stroke-width="2.5"/><path d="M40 65 Q50 73 60 65"/>
+@mouse
+<path d="M76 72 Q92 76 88 90 Q84 96 76 92" stroke-width="2.5"/>
+<circle cx="27" cy="30" r="16" fill="#c9c9d6"/><circle cx="73" cy="30" r="16" fill="#c9c9d6"/><circle cx="27" cy="30" r="9" fill="#f7a8b8" stroke="none"/><circle cx="73" cy="30" r="9" fill="#f7a8b8" stroke="none"/>
+<path d="M24 52 Q26 30 50 30 Q74 30 76 52 Q72 72 50 82 Q28 72 24 52Z" fill="#c9c9d6"/><circle cx="50" cy="80" r="5" fill="#f48aa5"/>
+<circle cx="40" cy="52" r="4" fill="#2a2733" stroke="none"/><circle cx="60" cy="52" r="4" fill="#2a2733" stroke="none"/><path d="M14 66 L38 72 M16 76 L38 76 M86 66 L62 72 M84 76 L62 76" stroke-width="1.8"/>
+@bear
+<circle cx="25" cy="26" r="12" fill="#8a5a3b"/><circle cx="75" cy="26" r="12" fill="#8a5a3b"/><circle cx="25" cy="26" r="6" fill="#d9a873" stroke="none"/><circle cx="75" cy="26" r="6" fill="#d9a873" stroke="none"/>
+<circle cx="50" cy="54" r="34" fill="#8a5a3b"/><ellipse cx="50" cy="66" rx="16" ry="13" fill="#d9a873"/><ellipse cx="50" cy="60" rx="6" ry="4.5" fill="#2a2733"/>
+<path d="M50 64 L50 70 M43 71 Q50 76 57 71"/><circle cx="38" cy="46" r="4" fill="#2a2733" stroke="none"/><circle cx="62" cy="46" r="4" fill="#2a2733" stroke="none"/>
+@chicken
+<path d="M38 80 L36 92 M58 80 L60 92 M30 92 L40 92 M56 92 L66 92" stroke="#f4a259" stroke-width="4"/>
+<path d="M44 18 Q46 6 52 12 Q56 4 60 14 Q66 10 64 22Z" fill="#ef6f6c"/><path d="M30 60 Q26 34 48 24 Q68 20 70 42 Q86 44 84 60 Q82 82 50 82 Q32 80 30 60Z" fill="#fff"/>
+<path d="M46 56 Q58 50 64 62 Q54 70 46 56Z" fill="#f4e7c8"/><path d="M30 38 L18 42 L30 46Z" fill="#ffd166"/><path d="M32 48 Q28 56 34 56 Q38 52 34 48" fill="#ef6f6c"/>
+<circle cx="42" cy="36" r="4" fill="#2a2733" stroke="none"/>
+@insect
+<path d="M50 30 Q40 14 32 12 M54 30 Q62 14 70 12" stroke-width="2"/><path d="M34 50 L16 42 M34 60 L14 62 M36 70 L20 82 M66 50 L84 42 M66 60 L86 62 M64 70 L80 82" stroke-width="2.5"/>
+<circle cx="51" cy="34" r="10" fill="#4a4458"/><ellipse cx="51" cy="62" rx="20" ry="25" fill="#ef6f6c"/><path d="M51 40 L51 87"/>
+<circle cx="42" cy="56" r="4" fill="#2a2733" stroke="none"/><circle cx="60" cy="54" r="4" fill="#2a2733" stroke="none"/><circle cx="44" cy="72" r="4" fill="#2a2733" stroke="none"/><circle cx="59" cy="73" r="4" fill="#2a2733" stroke="none"/>
+<circle cx="47" cy="32" r="2" fill="#fff" stroke="none"/><circle cx="55" cy="32" r="2" fill="#fff" stroke="none"/>

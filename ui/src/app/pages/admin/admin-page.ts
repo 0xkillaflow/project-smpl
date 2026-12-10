@@ -5,13 +5,14 @@ import { AdminOverview } from '../../core/models';
 import { AdminUsers } from './admin-users';
 import { AdminLlm } from './admin-llm';
 import { AdminContent } from './admin-content';
+import { AdminGames } from './admin-games';
 
-type Tab = 'overview' | 'users' | 'llm' | 'content';
+type Tab = 'overview' | 'users' | 'llm' | 'content' | 'games';
 
 @Component({
   selector: 'app-admin-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AdminUsers, AdminLlm, AdminContent, DecimalPipe],
+  imports: [AdminUsers, AdminLlm, AdminContent, AdminGames, DecimalPipe],
   template: `
     <div class="page">
       <h1><span class="marker">Админка</span></h1>
@@ -20,6 +21,7 @@ type Tab = 'overview' | 'users' | 'llm' | 'content';
         <button class="tab" [class.active]="tab() === 'users'" (click)="open('users')">Пользователи</button>
         <button class="tab" [class.active]="tab() === 'llm'" (click)="open('llm')">OpenAI</button>
         <button class="tab" [class.active]="tab() === 'content'" (click)="open('content')">Темы и упражнения</button>
+        <button class="tab" [class.active]="tab() === 'games'" (click)="open('games')">Игры</button>
       </nav>
 
       @switch (tab()) {
@@ -42,6 +44,10 @@ type Tab = 'overview' | 'users' | 'llm' | 'content';
               <div class="tile"><div class="v">{{ o.avgLatencyMs / 1000 | number: '1.1-1' }}с</div><div class="k">среднее время LLM</div></div>
               <div class="tile"><div class="v">{{ o.cacheEntries }}</div><div class="k">ответов в кэше</div></div>
               <div class="tile"><div class="v">{{ o.cacheHits }}</div><div class="k">попаданий в кэш</div></div>
+              <!-- Игры: сколько партий сыграно и сколько слов сбито голосом. -->
+              <div class="tile"><div class="v">{{ o.gameSessions }}</div><div class="k">партий в играх</div></div>
+              <div class="tile"><div class="v">{{ o.gameSessionsToday }}</div><div class="k">партий сегодня</div></div>
+              <div class="tile"><div class="v">{{ o.gameHits }}</div><div class="k">слов сбито в играх</div></div>
             </div>
             <p class="muted small">Модель: <b>{{ o.model || '—' }}</b> · {{ o.llmReady ? 'включена' : 'не настроена' }}</p>
             @if (o.lastError) { <div class="alert bad small">Последняя ошибка LLM: {{ o.lastError }}</div> }
@@ -50,6 +56,7 @@ type Tab = 'overview' | 'users' | 'llm' | 'content';
         @case ('users') { <app-admin-users /> }
         @case ('llm') { <app-admin-llm /> }
         @case ('content') { <app-admin-content /> }
+        @case ('games') { <app-admin-games /> }
       }
     </div>
   `,

@@ -2,8 +2,8 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
-  AdminExercise, AdminOverview, AdminTopic, AdminUser, HistoryItem, LlmSettings, NextExercise,
-  Profile, SubmitResult, TopicDetail, TopicListItem, TopicStats, User,
+  AdminExercise, AdminOverview, AdminTopic, AdminUser, AdminWord, GameDetail, GameSessionResult, GameSettings, GameStats,
+  GameSummary, GameWord, HistoryItem, LlmSettings, NextExercise, Profile, SubmitResult, TopicDetail, TopicListItem, TopicStats, User,
 } from './models';
 
 const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -47,6 +47,18 @@ export class Api {
   history(slug: string, limit = 30) { return this.get<HistoryItem[]>(`/topics/${slug}/attempts?limit=${limit}`); }
   stats(slug: string) { return this.get<TopicStats>(`/topics/${slug}/stats?tz=${encodeURIComponent(tz())}`); }
 
+  // games
+  games() { return this.get<GameSummary[]>('/games'); }
+  game(key: string) { return this.get<GameDetail>(`/games/${key}`); }
+  gameWords(key: string, q: { set: 'pictures' | 'all'; levels: string[]; exclude: number[]; limit?: number }) {
+    const p = new URLSearchParams({ set: q.set, levels: q.levels.join(','), exclude: q.exclude.join(','), limit: String(q.limit ?? 40) });
+    return this.get<GameWord[]>(`/games/${key}/words?${p}`);
+  }
+  saveGameSession(key: string, body: GameSessionResult) {
+    return this.post<{ saved: boolean; id?: number; prevBest?: number; isRecord?: boolean }>(`/games/${key}/sessions`, body);
+  }
+  gameStats(key: string) { return this.get<GameStats>(`/games/${key}/stats?tz=${encodeURIComponent(tz())}`); }
+
   // admin
   overview() { return this.get<AdminOverview>('/admin/overview'); }
   settings() { return this.get<LlmSettings>('/admin/settings'); }
@@ -77,4 +89,13 @@ export class Api {
     return this.put<{ ok: boolean }>(`/admin/exercises/${id}`, body);
   }
   deleteExercise(id: number) { return this.del<{ ok: boolean; disabled: boolean }>(`/admin/exercises/${id}`); }
+  gameSettings() { return this.get<GameSettings>('/admin/games/settings'); }
+  saveGameSettings(s: GameSettings) { return this.put<GameSettings>('/admin/games/settings', s); }
+  adminWords(q: { q?: string; level?: string; picture?: string; offset?: number; limit?: number }) {
+    const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)]));
+    return this.get<{ total: number; items: AdminWord[] }>(`/admin/words?${p}`);
+  }
+  createWord(w: Partial<AdminWord>) { return this.post<{ id: number }>('/admin/words', w); }
+  updateWord(id: number, w: Partial<AdminWord>) { return this.put<{ ok: boolean }>(`/admin/words/${id}`, w); }
+  deleteWord(id: number) { return this.del<{ deleted?: boolean; disabled?: boolean }>(`/admin/words/${id}`); }
 }

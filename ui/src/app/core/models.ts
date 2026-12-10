@@ -169,6 +169,8 @@ export interface HeatDay {
   date: string;
   count: number;
   correct: number;
+  /** Сколько из count — слова в играх (count = ответы в темах + слова в играх). */
+  games: number;
   avgScore: number | null;
   minutes: number;
 }
@@ -185,6 +187,9 @@ export interface Profile {
   hours: number[];
   weekdays: number[];
   topics: { slug: string; title: string; emoji: string; attempts: number; correct: number; avgScore: number | null; lastAt: string | null }[];
+  /** Сводка по играм и их суммарная длительность (минуты практики = темы + игры). */
+  games: GameSummary[];
+  gameDurationMs: number;
 }
 
 export interface LlmSettings {
@@ -224,6 +229,9 @@ export interface AdminOverview {
   lastError: string;
   llmReady: boolean;
   model: string;
+  gameSessions: number;
+  gameSessionsToday: number;
+  gameHits: number;
 }
 
 export interface AdminTopic extends TopicListItem {
@@ -239,4 +247,94 @@ export interface AdminExercise {
   attempts: number;
   accuracy: number | null;
   createdAt: string;
+}
+
+// ---- игры -------------------------------------------------------------------
+
+export interface GameInfo {
+  key: string;
+  title: string;
+  subtitle: string;
+  emoji: string;
+  hint: string;
+}
+
+export interface GameSummary extends GameInfo {
+  plays: number;
+  best: number;
+  hits: number;
+  lastAt: string | null;
+}
+
+/** Размер модели Whisper для распознавания речи в браузере. */
+export type AsrModel = 'tiny.en' | 'base.en' | 'small.en';
+
+export interface GameSettings {
+  lives: number;
+  asrModel: AsrModel;
+  speed: number;
+  tolerance: 'strict' | 'normal' | 'lenient';
+}
+
+export interface GameDetail {
+  game: GameInfo;
+  settings: GameSettings;
+  words: { total: number; withPictures: number };
+}
+
+export interface GameWord {
+  id: number;
+  en: string;
+  ru: string;
+  level: string;
+  pos: string;
+  /** Внутренность SVG (viewBox 0 0 100 100); пусто — без картинки. */
+  picture: string;
+  /** Все английские варианты, которые засчитываются. */
+  accept: string[];
+}
+
+export interface GameEvent {
+  wordId: number;
+  hit: boolean;
+  reactionMs: number;
+  heard: string;
+  at: number;
+}
+
+export interface GameSessionResult {
+  startedAt: number;
+  durationMs: number;
+  score: number;
+  hits: number;
+  misses: number;
+  wrongCalls: number;
+  bestCombo: number;
+  level: number;
+  lives: number;
+  options: Record<string, unknown>;
+  events: GameEvent[];
+}
+
+export interface GameStats {
+  totals: {
+    plays: number; best: number; bestCombo: number; maxLevel: number; hits: number; misses: number; wrongCalls: number;
+    minutes: number; avgReactionMs: number | null; wordsSeen: number; wordsMastered: number; today: number;
+  };
+  recent: { score: number; hits: number; level: number; at: string }[];
+  hardest: { id: number; en: string; ru: string; picture: string; hits: number; misses: number }[];
+  levels: { level: string; hits: number; misses: number }[];
+}
+
+export interface AdminWord {
+  id: number;
+  en: string;
+  pos: string;
+  level: string;
+  ru: string;
+  alts: string[];
+  picture: string;
+  isEnabled: boolean;
+  hits: number;
+  misses: number;
 }

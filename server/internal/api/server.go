@@ -53,6 +53,13 @@ func (s *Server) Handler() http.Handler {
 	user("GET /api/topics/{slug}/attempts", s.handleHistory)
 	user("GET /api/topics/{slug}/stats", s.handleTopicStats)
 
+	// игры (раздел «Игры»): см. games.go
+	user("GET /api/games", s.handleGames)
+	user("GET /api/games/{key}", s.handleGame)
+	user("GET /api/games/{key}/words", s.handleGameWords)
+	user("POST /api/games/{key}/sessions", s.handleSaveGameSession)
+	user("GET /api/games/{key}/stats", s.handleGameStats)
+
 	// admin
 	admin := func(p string, h http.HandlerFunc) { mux.Handle(p, s.requireAuth(s.requireAdmin(h))) }
 	admin("GET /api/admin/overview", s.handleAdminOverview)
@@ -70,6 +77,12 @@ func (s *Server) Handler() http.Handler {
 	admin("POST /api/admin/topics/{id}/exercises", s.handleAdminCreateExercise)
 	admin("PUT /api/admin/exercises/{id}", s.handleAdminUpdateExercise)
 	admin("DELETE /api/admin/exercises/{id}", s.handleAdminDeleteExercise)
+	admin("GET /api/admin/games/settings", s.handleAdminGetGameSettings)
+	admin("PUT /api/admin/games/settings", s.handleAdminPutGameSettings)
+	admin("GET /api/admin/words", s.handleAdminWords)
+	admin("POST /api/admin/words", s.handleAdminCreateWord)
+	admin("PUT /api/admin/words/{id}", s.handleAdminUpdateWord)
+	admin("DELETE /api/admin/words/{id}", s.handleAdminDeleteWord)
 
 	if s.staticDir != "" {
 		mux.Handle("/", spaHandler(s.staticDir))

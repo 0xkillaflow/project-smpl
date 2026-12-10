@@ -1,0 +1,101 @@
+@apple
+<path d="M50 30 Q30 16 19 36 Q11 58 26 77 Q38 91 50 83 Q62 91 74 77 Q89 58 81 36 Q70 16 50 30Z" fill="#ef6f6c"/><path d="M50 30 Q50 18 56 9"/>
+<path d="M54 20 Q66 6 78 15 Q67 28 54 20Z" fill="#8cc084"/><path d="M29 42 Q26 52 31 60" stroke="#fff" stroke-width="4"/>
+@banana
+<path d="M24 22 L22 12 L32 12 L31 22"/><path d="M24 22 Q20 66 62 82 Q80 88 88 76 Q62 74 46 58 Q32 42 31 22Z" fill="#ffd166"/>
+<path d="M30 36 Q34 62 62 76" stroke="#e0a930" stroke-width="2.5"/><path d="M86 76 L90 80" stroke-width="4"/>
+@bread
+<path d="M12 58 Q8 28 50 28 Q92 28 88 58 L86 80 L14 80Z" fill="#e0a96d"/><path d="M14 58 Q50 66 86 58" stroke-width="2"/>
+<path d="M30 38 L38 50 M48 36 L56 48 M66 38 L74 50" stroke="#a86b35" stroke-width="3"/>
+@cake
+<path d="M10 88 L90 88"/><rect x="17" y="54" width="66" height="32" rx="4" fill="#f7a8b8"/><path d="M17 68 L83 68" stroke="#fff" stroke-width="4"/>
+<path d="M15 56 Q15 48 24 48 L76 48 Q85 48 85 56 Q80 66 74 58 Q68 66 62 58 Q56 66 50 58 Q44 66 38 58 Q32 66 26 58 Q20 66 15 56Z" fill="#fff"/>
+<rect x="46" y="26" width="8" height="22" rx="2" fill="#7ec8e3"/><path d="M50 8 Q59 18 50 23 Q41 18 50 8Z" fill="#ffd166"/><circle cx="30" cy="76" r="3" fill="#ef6f6c" stroke="none"/><circle cx="50" cy="78" r="3" fill="#ef6f6c" stroke="none"/><circle cx="70" cy="76" r="3" fill="#ef6f6c" stroke="none"/>
+@cheese
+<path d="M10 74 L10 50 L78 28 L90 50 L90 74Z" fill="#ffd166"/><path d="M10 50 L90 50"/><circle cx="28" cy="63" r="6" fill="#f2b84b"/><circle cx="56" cy="61" r="8" fill="#f2b84b"/><circle cx="77" cy="66" r="4" fill="#f2b84b"/><circle cx="58" cy="40" r="3.5" fill="#f2b84b"/><circle cx="72" cy="38" r="2.5" fill="#f2b84b"/>
+@egg
+<path d="M50 10 Q80 12 82 56 Q82 89 50 90 Q18 89 18 56 Q20 12 50 10Z" fill="#fff6e3"/><path d="M32 34 Q30 44 32 50" stroke="#fff" stroke-width="5"/>
+<circle cx="41" cy="58" r="3.5" fill="#2a2733" stroke="none"/><circle cx="59" cy="58" r="3.5" fill="#2a2733" stroke="none"/><path d="M44 67 Q50 72 56 67"/><circle cx="34" cy="66" r="4" fill="#f7a8b8" stroke="none"/><circle cx="66" cy="66" r="4" fill="#f7a8b8" stroke="none"/>
+@carrot
+<path d="M64 30 Q66 12 76 7 M67 34 Q82 22 92 27 M62 31 Q54 16 58 5" stroke="#5b9a68" stroke-width="5"/>
+<path d="M58 25 Q76 32 72 47 L20 88 Q13 87 15 79Z" fill="#f4a259"/><path d="M45 50 L52 55 M33 63 L40 67 M56 40 L62 44" stroke-width="2.5"/>
+@tomato
+<circle cx="50" cy="56" r="34" fill="#ef6f6c"/><path d="M50 26 L42 18 L48 28 L34 26 L46 32 L50 26 L54 32 L66 26 L52 28 L58 18Z" fill="#5b9a68"/><path d="M50 22 L50 12" stroke="#5b9a68" stroke-width="4"/>
+<path d="M28 48 Q26 58 30 66" stroke="#fff" stroke-width="4"/>
+@potato
+<path d="M14 54 Q12 30 40 26 Q62 22 78 32 Q92 44 86 62 Q80 80 54 80 Q20 80 14 54Z" fill="#d9a873"/>
+<path d="M32 44 L34 46 M54 38 L56 40 M70 52 L72 54 M44 62 L46 64 M60 68 L62 70" stroke="#8a5a3b" stroke-width="3"/>
+@onion
+<path d="M50 14 Q54 24 58 28 Q86 40 82 66 Q76 88 50 88 Q24 88 18 66 Q14 40 42 28 Q46 24 50 14Z" fill="#b886c8"/>
+<path d="M50 30 Q36 52 44 86 M50 30 Q64 52 56 86" stroke-width="2"/><path d="M42 88 L40 94 M50 88 L50 95 M58 88 L60 94" stroke-width="2"/><path d="M50 14 L50 6" stroke="#5b9a68" stroke-width="4"/>
+@lemon
+<path d="M10 52 L18 48 Q26 22 54 24 Q78 26 84 46 L92 50 L84 56 Q76 80 48 78 Q22 76 18 56Z" fill="#ffe066"/><path d="M30 40 Q36 32 46 32" stroke="#fff" stroke-width="4"/>
+@orange
+<circle cx="50" cy="56" r="34" fill="#f4a259"/><path d="M50 22 Q52 14 56 10"/><path d="M54 18 Q68 4 80 14 Q68 26 54 18Z" fill="#8cc084"/>
+<path d="M36 46 L37 47 M60 40 L61 41 M66 62 L67 63 M42 70 L43 71 M52 56 L53 57" stroke="#d9822b" stroke-width="3"/><path d="M28 46 Q26 56 30 64" stroke="#fff" stroke-width="4"/>
+@chocolate
+<path d="M18 50 L18 88 L82 88 L82 50" fill="#ef6f6c"/><rect x="22" y="12" width="56" height="50" rx="3" fill="#7a4a2e"/>
+<path d="M41 12 L41 62 M59 12 L59 62 M22 29 L78 29 M22 45 L78 45" stroke="#5a3420" stroke-width="2.5"/><path d="M18 50 L82 50 L82 62 L18 62" fill="#ef6f6c" stroke="none"/><path d="M18 50 L82 50"/>
+<path d="M30 72 L70 72" stroke="#fff" stroke-width="3"/>
+@ice
+<rect x="18" y="26" width="50" height="50" rx="10" fill="#bfe6f5" transform="rotate(-8 43 51)"/><rect x="44" y="40" width="40" height="40" rx="8" fill="#d6f1fa" transform="rotate(12 64 60)"/>
+<path d="M26 36 L34 34 M50 50 L56 52" stroke="#fff" stroke-width="4"/>
+@ice cream
+<path d="M30 52 L50 94 L70 52Z" fill="#e0a96d"/><path d="M36 60 L60 74 M40 70 L56 80 M64 60 L42 76" stroke="#a86b35" stroke-width="2"/>
+<path d="M26 54 Q20 40 32 34 Q30 18 50 16 Q70 18 68 34 Q80 40 74 54 Q66 50 60 56 Q50 50 40 56 Q34 50 26 54Z" fill="#f7a8b8"/>
+<circle cx="50" cy="12" r="5" fill="#ef6f6c"/><path d="M40 30 L42 32 M56 26 L58 28 M60 40 L62 42 M44 42 L46 44" stroke="#7ec8e3" stroke-width="3"/>
+@sandwich
+<path d="M12 66 L50 30 L88 66Z" fill="#e0a96d"/><path d="M12 66 Q22 58 30 66 Q40 58 50 66 Q60 58 70 66 Q80 58 88 66 L88 70 L12 70Z" fill="#8cc084"/>
+<path d="M12 70 L88 70 L88 76 L12 76Z" fill="#ef6f6c"/><path d="M12 76 L88 76 L88 82 L12 82Z" fill="#ffd166"/><path d="M10 82 L90 82 L90 88 L10 88Z" fill="#e0a96d"/>
+@soup
+<path d="M38 26 Q32 18 38 10 M50 26 Q44 18 50 10 M62 26 Q56 18 62 10" stroke-width="2.5"/>
+<path d="M10 44 L90 44 Q88 80 50 82 Q12 80 10 44Z" fill="#7ec8e3"/><path d="M14 44 Q50 54 86 44 Q50 36 14 44Z" fill="#f4a259"/><path d="M36 82 L36 88 L64 88 L64 82"/>
+<path d="M66 46 L92 20" stroke-width="5"/><circle cx="36" cy="46" r="2.5" fill="#8cc084" stroke="none"/><circle cx="52" cy="44" r="2.5" fill="#ef6f6c" stroke="none"/>
+@rice
+<path d="M70 50 L90 10 M76 52 L94 16" stroke="#a86b35" stroke-width="4"/>
+<path d="M18 50 Q18 24 50 22 Q82 24 82 50Z" fill="#fff"/><path d="M10 50 L90 50 Q88 84 50 86 Q12 84 10 50Z" fill="#ef6f6c"/><path d="M14 62 L86 62" stroke="#fff" stroke-width="3"/>
+<path d="M36 34 L38 32 M50 30 L52 32 M62 36 L64 34 M44 42 L46 40 M58 44 L60 42" stroke-width="2"/>
+@milk
+<path d="M28 30 L36 14 L64 14 L72 30 L72 88 L28 88Z" fill="#fff"/><path d="M28 30 L72 30 M36 14 L50 30 L64 14"/>
+<path d="M28 46 Q40 40 50 46 Q60 52 72 46 L72 72 L28 72Z" fill="#7ec8e3"/><path d="M40 54 Q50 64 60 54" stroke="#fff" stroke-width="2.5"/><circle cx="44" cy="54" r="0.5" stroke="#fff"/>
+@coffee
+<path d="M40 24 Q34 16 40 8 M54 24 Q48 16 54 8" stroke-width="2.5"/><path d="M70 42 Q90 42 88 56 Q86 70 68 66"/>
+<path d="M18 34 L72 34 L66 80 Q64 88 54 88 L36 88 Q26 88 24 80Z" fill="#fff"/><path d="M20 42 L70 42" stroke-width="2"/><path d="M21 38 L71 38 L70 42 L20 42Z" fill="#7a4a2e"/>
+<path d="M36 58 Q45 50 45 62 Q45 50 54 58 Q54 66 45 72 Q36 66 36 58Z" fill="#ef6f6c" stroke="none"/>
+@tea
+<path d="M70 42 Q90 42 88 56 Q86 70 68 66"/><path d="M58 36 L58 18 L64 18" stroke-width="2"/><rect x="60" y="14" width="10" height="12" fill="#8cc084" stroke-width="2"/>
+<path d="M18 34 L72 34 L66 80 Q64 88 54 88 L36 88 Q26 88 24 80Z" fill="#e8f5e1"/><path d="M20 42 L70 42 L66 76 Q64 84 54 84 L36 84 Q28 84 26 76Z" fill="#e0a96d" stroke="none"/><path d="M20 42 L70 42" stroke-width="2"/>
+@juice
+<path d="M58 20 L70 6 L78 6" stroke="#ef6f6c" stroke-width="4"/><path d="M24 22 L76 22 L68 90 L32 90Z" fill="#fff"/><path d="M27 40 L73 40 L68 88 L32 88Z" fill="#f4a259" stroke="none"/><path d="M26 40 L74 40" stroke-width="2"/>
+<circle cx="40" cy="22" r="13" fill="#ffd166"/><path d="M40 9 L40 35 M27 22 L53 22 M31 13 L49 31 M49 13 L31 31" stroke="#f4a259" stroke-width="1.5"/>
+@butter
+<path d="M8 72 Q8 82 50 82 Q92 82 92 72 L84 64 L16 64Z" fill="#c9e4f0"/><path d="M24 64 L24 40 L76 40 L76 64Z" fill="#ffe28a"/><path d="M24 40 L36 30 L88 30 L76 40 M76 64 L88 54 L88 30" fill="#fff0b3"/>
+<path d="M40 50 Q50 46 60 50" stroke="#fff" stroke-width="3"/>
+@biscuit
+<circle cx="50" cy="50" r="36" fill="#e0a96d"/><circle cx="36" cy="38" r="5" fill="#5a3420" stroke="none"/><circle cx="60" cy="34" r="4" fill="#5a3420" stroke="none"/><circle cx="64" cy="58" r="5.5" fill="#5a3420" stroke="none"/>
+<circle cx="42" cy="62" r="4" fill="#5a3420" stroke="none"/><circle cx="50" cy="48" r="3" fill="#5a3420" stroke="none"/><path d="M76 28 Q70 32 74 38 Q80 36 84 38" fill="#2a2733" stroke="none" opacity=".15"/>
+@sweet
+<path d="M30 50 L10 34 L14 50 L10 66Z" fill="#7ec8e3"/><path d="M70 50 L90 34 L86 50 L90 66Z" fill="#7ec8e3"/><circle cx="50" cy="50" r="22" fill="#ef6f6c"/>
+<path d="M36 38 Q50 50 40 66 M52 30 Q66 46 56 70" stroke="#fff" stroke-width="4"/>
+@salad
+<path d="M22 48 Q14 30 30 30 Q32 18 46 24 Q56 12 66 26 Q82 22 80 40 Q90 44 82 50Z" fill="#8cc084"/><circle cx="40" cy="38" r="6" fill="#ef6f6c"/><circle cx="62" cy="40" r="5" fill="#ef6f6c"/><path d="M50 30 Q54 40 48 46" stroke="#5b9a68"/>
+<path d="M10 48 L90 48 Q88 82 50 84 Q12 82 10 48Z" fill="#fff"/><path d="M16 60 Q50 68 84 60" stroke="#7ec8e3" stroke-width="3"/>
+@nut
+<path d="M50 14 Q80 18 82 52 Q82 84 50 88 Q18 84 18 52 Q20 18 50 14Z" fill="#c98f5a"/><path d="M50 14 L50 88"/><path d="M30 36 Q40 40 34 50 Q44 54 36 66 M70 36 Q60 40 66 50 Q56 54 64 66" stroke-width="2"/>
+@salt
+<path d="M30 34 Q30 18 50 18 Q70 18 70 34Z" fill="#c9c9d6"/><path d="M28 34 L72 34 L76 88 L24 88Z" fill="#fff"/><path d="M42 26 L43 26 M50 24 L51 24 M58 26 L59 26" stroke-width="3"/>
+<path d="M40 54 Q50 48 60 54 M40 66 Q50 60 60 66" stroke="#7ec8e3" stroke-width="3"/><path d="M44 8 L44 10 M54 4 L54 6 M60 10 L60 12" stroke-width="2"/>
+@pepper
+<path d="M72 26 Q78 12 90 10" stroke="#5b9a68" stroke-width="5"/><path d="M60 26 Q72 18 80 30 Q70 40 60 26Z" fill="#5b9a68"/>
+<path d="M64 30 Q80 36 74 54 Q66 78 30 90 Q16 94 22 84 Q46 70 52 46 Q54 30 64 30Z" fill="#ef6f6c"/><path d="M66 38 Q68 48 62 56" stroke="#fff" stroke-width="3"/>
+@jam
+<rect x="26" y="12" width="48" height="14" rx="3" fill="#8cc084"/><path d="M22 26 L78 26 Q84 28 84 40 L84 80 Q84 90 74 90 L26 90 Q16 90 16 80 L16 40 Q16 28 22 26Z" fill="#c43c58"/>
+<rect x="28" y="46" width="44" height="26" rx="4" fill="#fff6e3"/><path d="M50 52 Q42 52 42 58 Q42 64 50 68 Q58 64 58 58 Q58 52 50 52Z" fill="#ef6f6c" stroke-width="2"/><path d="M22 36 L24 60" stroke="#fff" stroke-width="3"/>
+@meat
+<path d="M64 62 L84 82" stroke-width="10"/><path d="M64 62 L84 82" stroke="#fff6e3" stroke-width="5"/><circle cx="86" cy="78" r="6" fill="#fff6e3"/><circle cx="80" cy="86" r="6" fill="#fff6e3"/>
+<path d="M18 40 Q16 16 40 14 Q64 14 70 36 Q74 56 64 66 Q50 76 30 66 Q20 58 18 40Z" fill="#c45a4a"/><path d="M28 30 Q40 22 52 30 Q60 42 50 52 Q36 56 30 44" stroke="#f7c8b8" stroke-width="3"/>
+@sugar
+<rect x="18" y="38" width="30" height="30" rx="4" fill="#fff"/><rect x="40" y="52" width="30" height="30" rx="4" fill="#fff"/><rect x="52" y="22" width="30" height="30" rx="4" fill="#fff" transform="rotate(14 67 37)"/>
+<path d="M24 44 L28 44 M46 58 L50 58 M60 28 L64 29" stroke="#c9c9d6" stroke-width="3"/>
+@bean
+<path d="M30 20 Q52 14 56 34 Q58 48 74 52 Q90 58 82 76 Q72 92 46 84 Q18 74 16 46 Q16 26 30 20Z" fill="#b5523f"/><path d="M28 34 Q26 46 32 56" stroke="#fff" stroke-width="4" opacity=".7"/>

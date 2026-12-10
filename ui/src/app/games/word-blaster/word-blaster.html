@@ -1,0 +1,168 @@
+<!-- Игра внутри мультяшного телевизора: корпус, антенна, экран (canvas + HUD +
+     экраны старта/паузы/итогов), боковая панель с ручками и динамиком. -->
+<div class="tv">
+  <div class="antenna" aria-hidden="true"><i class="l"></i><i class="r"></i></div>
+  <div class="cabinet">
+    <div class="bezel">
+      <!-- menu: на телефоне экран старта/итогов не влезает в 4:3 — даём экрану расти по высоте. -->
+      <div class="screen" #screen [class.menu]="phase() === 'setup' || phase() === 'over'">
+        <canvas #canvas></canvas>
+
+        @if (engine && (phase() === 'playing' || phase() === 'paused')) {
+          <div class="hud">
+            <div class="lives" [attr.aria-label]="'Жизней: ' + engine.lives()">
+              @for (i of hearts(); track i) {
+                <svg viewBox="0 0 100 100" [class.lost]="i >= engine.lives()"><path d="M50 88Q10 62 10 36Q10 14 30 14Q44 14 50 28Q56 14 70 14Q90 14 90 36Q90 62 50 88Z" /></svg>
+              }
+            </div>
+            <div class="score">
+              <b>{{ engine.score() | number }}</b>
+              @if (engine.combo() > 1) { <span class="combo">комбо ×{{ engine.combo() }}</span> }
+            </div>
+            <div class="right">
+              <span class="lvl">ур. {{ engine.level() }}</span>
+              <span class="meter" [class.talk]="asr.speaking()" title="Микрофон"><i [style.width.%]="asr.level() * 100"></i></span>
+              @if (asr.pending() > 0) { <span class="think" title="Распознаю…">···</span> }
+              <button class="hud-btn" (click)="phase() === 'playing' ? pause() : resume()" [attr.aria-label]="phase() === 'playing' ? 'Пауза' : 'Продолжить'">
+                {{ phase() === 'playing' ? '❚❚' : '▶' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @switch (phase()) {
+          @case ('setup') {
+            <div class="overlay">
+              <div class="sheet">
+                <h2><span class="em">{{ detail().game.emoji }}</span> {{ detail().game.title }}</h2>
+                <p class="hint">{{ detail().game.hint }}</p>
+
+                <div class="opts">
+                  <div class="seg" role="group" aria-label="Набор слов">
+                    <button [class.on]="prefs().set === 'pictures'" (click)="setWordSet('pictures')">с картинками · {{ detail().words.withPictures }}</button>
+                    <button [class.on]="prefs().set === 'all'" (click)="setWordSet('all')">все слова · {{ detail().words.total }}</button>
+                  </div>
+                  <div class="levels" role="group" aria-label="Уровни слов">
+                    @for (l of LEVELS; track l) {
+                      <button class="chip" [class.on]="prefs().levels.includes(l)" (click)="toggleLevel(l)">{{ l }}</button>
+                    }
+                  </div>
+                  <div class="lives-info">
+                    жизней:
+                    @for (i of hearts(); track i) { <svg viewBox="0 0 100 100"><path d="M50 88Q10 62 10 36Q10 14 30 14Q44 14 50 28Q56 14 70 14Q90 14 90 36Q90 62 50 88Z" /></svg> }
+                  </div>
+                </div>
+
+                <div class="mic-box">
+                  @switch (asr.mic()) {
+                    @case ('on') {
+                      <div class="mic-row">
+                        <span class="mic-ico">🎤</span>
+                        <span class="meter big" [class.talk]="asr.speaking()"><i [style.width.%]="asr.level() * 100"></i></span>
+                      </div>
+                      @switch (asr.state()) {
+                        @case ('loading') {
+                          <div class="progress"><i [style.width.%]="modelMb().pct"></i></div>
+                          <p class="small">Загружаю распознавание речи (Whisper {{ asr.model() }})
+                            @if (modelMb().total) { — {{ modelMb().loaded | number: '1.0-0' }} из {{ modelMb().total | number: '1.0-0' }} МБ }.
+                            Один раз — дальше из кэша браузера.</p>
+                        }
+                        @case ('ready') {
+                          @if (testHeard(); as h) {
+                            <p class="heard">Услышал: <b>«{{ h.text }}»</b> <span class="faint">{{ h.ms }} мс</span></p>
+                          } @else {
+                            <p class="small">Проверь микрофон: скажи любое слово по-английски, например <b>«hello»</b>.</p>
+                          }
+                        }
+                        @case ('error') {
+                          <p class="small err">Не удалось загрузить модель: {{ asr.error() }}</p>
+                          <button class="btn small" (click)="retryModel()">Ещё раз</button>
+                        }
+                      }
+                    }
+                    @case ('asking') { <p class="small">Разреши доступ к микрофону во всплывающем окне браузера…</p> }
+                    @case ('denied') {
+                      <p class="small err">Доступ к микрофону запрещён. Разреши его в настройках сайта (значок слева от адреса) и нажми ещё раз.</p>
+                      <button class="btn small" (click)="enableMic()">🎤 Попробовать снова</button>
+                    }
+                    @case ('error') {
+                      <p class="small err">{{ asr.error() || 'Микрофон недоступен' }}</p>
+                      <button class="btn small" (click)="enableMic()">🎤 Попробовать снова</button>
+                    }
+                    @default {
+                      <button class="btn" (click)="enableMic()">🎤 Включить микрофон</button>
+                      <p class="small faint">Распознавание работает прямо в браузере — звук никуда не отправляется.</p>
+                    }
+                  }
+                </div>
+
+                @if (startError()) { <p class="small err">{{ startError() }}</p> }
+                <button class="btn primary go" [disabled]="!canStart()" (click)="start()">Старт <kbd>Enter</kbd></button>
+                <p class="keys faint">пробел / Esc — пауза</p>
+              </div>
+            </div>
+          }
+          @case ('paused') {
+            <div class="overlay">
+              <div class="sheet compact">
+                <h2>Пауза</h2>
+                <p class="hint">Слова замерли. Микрофон не слушает.</p>
+                <div class="row-btns">
+                  <button class="btn primary" (click)="resume()">Продолжить <kbd>пробел</kbd></button>
+                  <button class="btn ghost" (click)="quit()">Закончить</button>
+                </div>
+              </div>
+            </div>
+          }
+          @case ('over') {
+            @if (engine; as e) {
+              <div class="overlay">
+                <div class="sheet">
+                  <h2>Игра окончена</h2>
+                  @if (result()?.isRecord) { <div class="record">🏆 Новый рекорд!</div> }
+                  <div class="final">{{ e.score() | number }}</div>
+                  <div class="stats-row">
+                    <span><b>{{ e.hits() }}</b> сбито</span>
+                    <span><b>{{ e.misses() }}</b> упущено</span>
+                    <span><b>{{ accuracy() }}%</b> точность</span>
+                    <span><b>×{{ e.bestCombo }}</b> комбо</span>
+                    <span><b>{{ e.level() }}</b> уровень</span>
+                  </div>
+                  @if (e.missed.length) {
+                    <p class="small">Повтори упущенные слова:</p>
+                    <div class="missed">
+                      @for (w of e.missed; track $index) {
+                        <span class="mw"><app-word-picture [svg]="w.picture" [size]="34" />{{ w.ru }} → <b>{{ w.en }}</b></span>
+                      }
+                    </div>
+                  }
+                  @if (saving()) { <p class="small faint">Сохраняю…</p> }
+                  @if (result()?.error) { <p class="small err">{{ result()?.error }}</p> }
+                  <div class="row-btns">
+                    <button class="btn primary" (click)="start()" [disabled]="saving()">Ещё раз <kbd>Enter</kbd></button>
+                    <button class="btn ghost" (click)="toSetup()">Настройки</button>
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        }
+
+        <div class="scan" aria-hidden="true"></div>
+        <div class="glare" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="brand">Inkling</div>
+      <button class="knob" [class.turned]="prefs().muted" (click)="toggleMute()" [attr.aria-label]="prefs().muted ? 'Включить звук' : 'Выключить звук'"></button>
+      <span class="knob-label">{{ prefs().muted ? 'звук выкл' : 'звук' }}</span>
+      <button class="knob" [class.turned]="phase() === 'paused'" [disabled]="phase() !== 'playing' && phase() !== 'paused'"
+              (click)="phase() === 'playing' ? pause() : resume()" aria-label="Пауза"></button>
+      <span class="knob-label">пауза</span>
+      <span class="led" [class.on]="asr.mic() === 'on'" [class.talk]="asr.busy()" [title]="asr.mic() === 'on' ? 'Микрофон включён' : 'Микрофон выключен'"></span>
+      <div class="grill" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="feet" aria-hidden="true"><i></i><i></i></div>
+</div>

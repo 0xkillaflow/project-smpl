@@ -87,6 +87,24 @@ const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
           }
         </section>
 
+        <!-- Игры — отдельная практика на тех же словах: показываем рекорд и сколько слов сбито. -->
+        @if (p.games.length) {
+          <section class="card alt">
+            <h2>Игры</h2>
+            @for (g of p.games; track g.key) {
+              <a class="trow" [routerLink]="['/games', g.key]">
+                <span class="emoji">{{ g.emoji }}</span>
+                <b>{{ g.title }}</b>
+                <span class="spacer"></span>
+                <span class="small muted">
+                  @if (g.plays) { 🏆 {{ g.best | number }} · сбито слов: {{ g.hits }} · партий: {{ g.plays }} }
+                  @else { ещё не играл — попробуй! }
+                </span>
+              </a>
+            }
+          </section>
+        }
+
         <div class="two">
           <section class="card alt">
             <h2>Настройки</h2>
@@ -161,7 +179,8 @@ export class ProfilePage {
     const u = this.p()?.user;
     return (u?.displayName || u?.username || '?').trim().charAt(0).toUpperCase();
   });
-  readonly minutes = computed(() => Math.round((this.p()?.totals.totalDurationMs ?? 0) / 60000));
+  // Минуты практики считают и темы, и игры: время в игре — тоже занятие английским.
+  readonly minutes = computed(() => Math.round(((this.p()?.totals.totalDurationMs ?? 0) + (this.p()?.gameDurationMs ?? 0)) / 60000));
   readonly maxHour = computed(() => Math.max(1, ...(this.p()?.hours ?? [])));
   readonly maxWd = computed(() => Math.max(1, ...(this.p()?.weekdays ?? [])));
   readonly axes = computed<RadarAxis[]>(() =>

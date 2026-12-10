@@ -51,7 +51,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.ge
         @if (hover(); as h) {
           <b>{{ fmt(h.date) }}</b> —
           @if (h.day; as d) {
-            {{ d.count }} {{ plural(d.count) }}, верно {{ d.correct }}@if (d.avgScore !== null) {, ср. оценка {{ d.avgScore }}}, {{ d.minutes }} мин
+            {{ d.count }} {{ plural(d.count) }}@if (d.games) { (в играх {{ d.games }})}, верно {{ d.correct }}@if (d.avgScore !== null) {, ср. оценка {{ d.avgScore }}}, {{ d.minutes }} мин
           } @else { без практики }
         } @else {
           {{ total() }} {{ plural(total()) }} за год

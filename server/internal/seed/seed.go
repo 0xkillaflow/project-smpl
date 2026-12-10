@@ -42,6 +42,10 @@ var topics = []topic{
 }
 
 func Run(ctx context.Context, pool *pgxpool.Pool) error {
+	// Словарь и картинки для игр живут отдельно от тем.
+	if err := seedWords(ctx, pool); err != nil {
+		return err
+	}
 	for _, t := range topics {
 		var exists bool
 		if err := pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM topics WHERE slug=$1)`, t.Slug).Scan(&exists); err != nil {

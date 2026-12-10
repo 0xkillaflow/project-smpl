@@ -14,6 +14,7 @@ import { Doodle } from '../shared/doodle';
         <a routerLink="/" class="logo">Ink<span class="marker">ling</span></a>
         <nav>
           <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Темы</a>
+          <a routerLink="/games" routerLinkActive="on">Игры</a>
           <a routerLink="/profile" routerLinkActive="on">Профиль</a>
           @if (auth.isAdmin()) { <a routerLink="/admin" routerLinkActive="on">Админка</a> }
         </nav>

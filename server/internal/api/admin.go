@@ -26,9 +26,18 @@ func (s *Server) handleAdminOverview(w http.ResponseWriter, r *http.Request) {
 		LastError        string  `json:"lastError"`
 		LLMReady         bool    `json:"llmReady"`
 		Model            string  `json:"model"`
+		// Игры: партии всего/сегодня, сбитые слова.
+		GameSessions      int `json:"gameSessions"`
+		GameSessionsToday int `json:"gameSessionsToday"`
+		GameHits          int `json:"gameHits"`
 	}
 	_ = s.db.QueryRow(ctx, `SELECT count(*) FROM users`).Scan(&o.Users)
-	_ = s.db.QueryRow(ctx, `SELECT count(DISTINCT user_id) FROM attempts WHERE created_at > now()-interval '7 days'`).Scan(&o.ActiveUsers7d)
+	// Активным считается и тот, кто только играл.
+	_ = s.db.QueryRow(ctx, `SELECT count(DISTINCT user_id) FROM (
+		SELECT user_id FROM attempts WHERE created_at > now()-interval '7 days'
+		UNION SELECT user_id FROM game_sessions WHERE started_at > now()-interval '7 days') x`).Scan(&o.ActiveUsers7d)
+	_ = s.db.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE started_at::date = now()::date), coalesce(sum(hits),0)
+		FROM game_sessions`).Scan(&o.GameSessions, &o.GameSessionsToday, &o.GameHits)
 	_ = s.db.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE created_at::date = now()::date),
 		count(*) FILTER (WHERE source='reference') FROM attempts`).Scan(&o.Attempts, &o.AttemptsToday, &o.ReferenceHits)
 	_ = s.db.QueryRow(ctx, `SELECT count(*), count(*) FILTER (WHERE NOT ok), count(*) FILTER (WHERE created_at > now()-interval '1 day'),
