@@ -14,13 +14,17 @@ docker-compose.yml                              — PostgreSQL 17 · озвуч�
 ## Запуск
 
 ```bash
+make run-dev   # всё сразу в одном терминале: db + tts + API + UI (Ctrl+C останавливает всё) → http://localhost:4200
 make db        # Postgres в docker (localhost:5432, inkling/inkling)
 make tts       # озвучка слов в docker (127.0.0.1:8880, первый старт — скачивание образа)
 make server    # API на :8080 — миграции и сид темы применяются сами
 make ui        # интерфейс на http://localhost:4200 (/api проксируется на :8080)
+make build     # прод-сборка: Go-бинарник server/bin/server и Angular в ui/dist
+make run-prod  # собранное одним процессом: Go отдаёт и API, и UI → http://localhost:8080
 ```
 
-Одним процессом (Go отдаёт и API, и собранный UI): `make run-prod` → http://localhost:8080.
+`make run-dev` поднимает контейнеры и ждёт их готовности, затем запускает API и UI из одного терминала. Остальные цели
+нужны, если хочется запускать части по отдельности; `make run-prod` сам вызывает `make build`.
 
 ### Первый запуск
 
