@@ -1,78 +1,9 @@
-// Мультяшный ретро-телевизор. Корпус меняет оттенок в тёмной теме, а экран
-// всегда «ночной» — так картинки и текст на нём одинаково читаются в обеих темах.
+// «Словобой»: общий корпус телевизора — в shared/_tv.scss, здесь только то,
+// что нужно этой игре: индикатор микрофона, «думаю…» и блок проверки микрофона.
 
-:host { display: block; --tv-body: #eaa35c; --tv-panel: #f6d7a7; --screen-ink: #fff6e3; }
-:host-context([data-theme='dark']) { --tv-body: #a9713d; --tv-panel: #6d5137; }
+@use '../shared/tv';
 
-.tv { position: relative; max-width: 1000px; margin: 44px auto 0; }
-
-.antenna {
-  position: absolute; left: 50%; top: -40px; width: 160px; height: 44px; transform: translateX(-50%); z-index: 0;
-  i { position: absolute; bottom: 4px; left: 50%; width: 4px; height: 62px; margin-left: -2px; background: var(--line);
-      border-radius: 2px; transform-origin: bottom center; }
-  i.l { transform: rotate(-34deg); }
-  i.r { transform: rotate(26deg); }
-  i::after { content: ''; position: absolute; top: -9px; left: -6px; width: 16px; height: 16px; border-radius: 50%;
-             background: var(--coral); border: 2.5px solid var(--line); }
-  &::after { content: ''; position: absolute; bottom: -12px; left: 50%; width: 64px; height: 24px; transform: translateX(-50%);
-             background: var(--tv-body); border: 3px solid var(--line); border-radius: 34px 34px 6px 6px; }
-}
-
-.cabinet {
-  position: relative; z-index: 1;
-  display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 18px; padding: 22px;
-  background:
-    repeating-linear-gradient(97deg, transparent 0 22px, rgba(120, 60, 20, .08) 22px 25px, transparent 25px 60px),
-    var(--tv-body);
-  border: 3px solid var(--line);
-  border-radius: 36px 30px 38px 32px / 32px 38px 30px 36px;
-  box-shadow: 6px 8px 0 var(--line);
-}
-
-.bezel {
-  background: #2a2733; padding: 14px; border: 3px solid var(--line);
-  border-radius: 30px 26px 32px 28px / 28px 32px 26px 30px;
-  box-shadow: inset 0 0 0 4px #3d394b, inset 0 0 0 7px #24212d;
-}
-
-.screen {
-  position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #1d2350;
-  border-radius: 26px / 32px;
-  box-shadow: inset 0 0 50px rgba(0, 0, 0, .55);
-  color: var(--screen-ink);
-}
-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-
-// Сканлайны и блик стекла — поверх всего, но не перехватывают клики.
-.scan { pointer-events: none; position: absolute; inset: 0; z-index: 5;
-        background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px); }
-.glare { pointer-events: none; position: absolute; inset: 0; z-index: 6; border-radius: inherit;
-         background:
-           radial-gradient(120% 80% at 25% 0%, rgba(255, 255, 255, .13), transparent 42%),
-           radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, .42) 100%); }
-
-// ---- HUD ---------------------------------------------------------------------
-.hud {
-  position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px;
-  padding: 10px 18px; pointer-events: none;
-  font: 700 1.5rem var(--font-hand); text-shadow: 2px 2px 0 #2a2733;
-  button { pointer-events: auto; }
-}
-.lives { display: flex; gap: 4px; flex: 1;
-  svg { width: 26px; height: 26px; fill: #ef6f6c; stroke: #2a2733; stroke-width: 7; transition: transform .25s, fill .25s; }
-  svg.lost { fill: #4a4560; transform: scale(.8) rotate(-12deg); }
-}
-.score { text-align: center; line-height: 1;
-  b { font-size: 2.1rem; }
-  .combo { display: block; font-size: 1.05rem; color: #ffd166; animation: pop .25s ease-out; }
-}
-.right { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-.lvl { font-size: 1.3rem; white-space: nowrap; } // «ур. 1» не должен рваться на две строки на узком HUD
 .think { letter-spacing: 2px; color: #ffd166; animation: blink 1s infinite; }
-.hud-btn {
-  width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #2a2733; background: #fff6e3; color: #2a2733;
-  font: 700 .8rem var(--font-body); cursor: pointer; box-shadow: 2px 2px 0 #2a2733; text-shadow: none;
-}
 .meter {
   display: inline-block; width: 54px; height: 10px; border-radius: 6px; background: rgba(255, 255, 255, .18);
   border: 2px solid #2a2733; overflow: hidden; vertical-align: middle;
@@ -81,117 +12,13 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
   &.big { width: 100%; max-width: 260px; height: 14px; }
 }
 
-// ---- экраны поверх игры -----------------------------------------------------------
-.overlay {
-  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 18px;
-  background: rgba(22, 20, 48, .72); backdrop-filter: blur(2px); overflow: auto;
-  animation: fade .2s ease-out;
-}
-.sheet {
-  width: min(560px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
-  margin: auto;
-  h2 { margin: 0; font: 700 2.6rem var(--font-hand); color: #ffd166; text-shadow: 3px 3px 0 #2a2733; transform: rotate(-1.5deg); }
-  .em { display: inline-block; transform: rotate(8deg); }
-  .hint { margin: 0; max-width: 46ch; font-size: .95rem; opacity: .9; }
-  &.compact { gap: 14px; }
-}
-.small { font-size: .88rem; margin: 0; }
-.faint { opacity: .65; }
-.err { color: #ff9b8c; }
-.opts { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.seg {
-  display: inline-flex; border: 2.5px solid #2a2733; border-radius: 14px; overflow: hidden; box-shadow: 2px 2px 0 #2a2733;
-  button { border: 0; padding: 6px 12px; font: 700 .85rem var(--font-body); background: #fff6e3; color: #2a2733; cursor: pointer; }
-  button + button { border-left: 2.5px solid #2a2733; }
-  button.on { background: #ffd166; }
-}
-.levels { display: flex; gap: 6px; }
-.chip {
-  border: 2.5px solid #2a2733; border-radius: 10px 6px 12px 7px; padding: 2px 10px; cursor: pointer;
-  font: 700 .85rem var(--font-body); background: rgba(255, 255, 255, .15); color: var(--screen-ink);
-  &.on { background: #8cc084; color: #2a2733; }
-}
-.lives-info { display: flex; align-items: center; gap: 3px; font-size: .85rem; opacity: .9;
-  svg { width: 16px; height: 16px; fill: #ef6f6c; stroke: #2a2733; stroke-width: 8; } }
 .mic-box {
   width: 100%; padding: 12px 14px; border: 2px dashed rgba(255, 246, 227, .45); border-radius: 16px 10px 18px 12px;
   display: flex; flex-direction: column; align-items: center; gap: 8px;
 }
 .mic-row { display: flex; align-items: center; gap: 10px; width: 100%; justify-content: center; }
 .heard { margin: 0; font-size: 1rem; b { color: #ffd166; } }
-.progress { width: 100%; max-width: 300px; height: 12px; border: 2px solid #2a2733; border-radius: 8px; background: rgba(255, 255, 255, .15); overflow: hidden;
-  i { display: block; height: 100%; background: repeating-linear-gradient(45deg, #ffd166 0 8px, #f4a259 8px 16px); transition: width .2s; } }
-.go { font-size: 1.15rem; padding: 8px 26px; }
-kbd { font: 600 .7rem var(--font-body); border: 1.5px solid currentColor; border-radius: 5px; padding: 0 5px; margin-left: 6px; opacity: .7; }
-.keys { margin: 0; font-size: .78rem; }
-.row-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.btn.ghost { color: var(--screen-ink); border-color: var(--screen-ink); }
-.record { font: 700 1.6rem var(--font-hand); color: #8cc084; animation: pop .4s ease-out; }
-.final { font: 700 4rem var(--font-hand); line-height: 1; color: #fff; text-shadow: 3px 3px 0 #2a2733; }
-.stats-row { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: .9rem;
-  b { font: 700 1.35rem var(--font-hand); color: #ffd166; } }
-.missed { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-height: 120px; overflow: auto; }
-.mw { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 4px; border-radius: 12px; font-size: .85rem;
-      background: #fff6e3; color: #2a2733; border: 2px solid #2a2733; b { color: #c43c58; } }
 
-// ---- боковая панель --------------------------------------------------------------
-.panel {
-  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 0;
-  background: var(--tv-panel); border: 3px solid var(--line); border-radius: 18px 14px 20px 16px;
-}
-.brand { font: 700 1.35rem var(--font-hand); letter-spacing: .04em; margin-bottom: 6px; transform: rotate(-3deg); color: #2a2733; }
-:host-context([data-theme='dark']) .brand { color: var(--ink); }
-.knob {
-  width: 58px; height: 58px; border-radius: 50%; position: relative; cursor: pointer;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .75), transparent 42%), #c9c9d6;
-  border: 3px solid #2a2733; box-shadow: 2px 3px 0 #2a2733; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
-  &::after { content: ''; position: absolute; top: 5px; left: 50%; width: 5px; height: 17px; margin-left: -2.5px; background: #2a2733; border-radius: 3px; }
-  &.turned { transform: rotate(-70deg); }
-  &:disabled { cursor: default; opacity: .75; }
-}
-.knob-label { font: 700 .72rem var(--font-body); color: #2a2733; margin-top: -4px; }
-:host-context([data-theme='dark']) .knob-label { color: var(--ink); }
-.led { width: 16px; height: 16px; border-radius: 50%; background: #6a3434; border: 2.5px solid #2a2733; margin-top: 6px;
-  &.on { background: #5fd391; box-shadow: 0 0 10px #5fd391; }
-  &.talk { background: #ffd166; box-shadow: 0 0 12px #ffd166; } }
-.grill { flex: 1; width: 64%; min-height: 70px; margin-top: 8px; opacity: .55; border-radius: 10px;
-         background-image: radial-gradient(circle, #2a2733 2.2px, transparent 2.8px); background-size: 10px 10px; }
-:host-context([data-theme='dark']) .grill { background-image: radial-gradient(circle, #1c1d22 2.2px, transparent 2.8px); opacity: .8; }
-
-.feet { display: flex; justify-content: space-between; padding: 0 80px;
-  i { display: block; width: 50px; height: 18px; background: var(--line); border-radius: 0 0 14px 14px; } }
-
-@keyframes pop { from { transform: scale(.6); } to { transform: scale(1); } }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes blink { 50% { opacity: .3; } }
-
-// На телефоне панель уезжает под экран, а экраны старта/итогов ужимаются.
 @media (max-width: 760px) {
-  .tv { margin-top: 12px; }
-  .antenna { display: none; }
-  .cabinet { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; border-radius: 22px; box-shadow: 4px 5px 0 var(--line); }
-  .bezel { padding: 7px; border-radius: 18px; }
-  .screen { border-radius: 14px / 18px; }
-  .panel { flex-direction: row; justify-content: space-around; padding: 6px 10px; gap: 10px; }
-  .brand { margin: 0; }
-  .knob { width: 40px; height: 40px; &::after { height: 12px; top: 3px; } }
-  .knob-label { display: none; }
-  .led { margin: 0; }
-  .grill { min-height: 30px; height: 30px; margin: 0; flex: 1; }
-  .feet { padding: 0 40px; i { width: 34px; height: 12px; } }
-  .hud { padding: 6px 10px; font-size: 1.1rem; .lives svg { width: 18px; height: 18px; } .score b { font-size: 1.4rem; } }
   .meter { width: 36px; }
-  .right { gap: 6px; }
-  .hud-btn { width: 28px; height: 28px; }
-  .overlay { padding: 10px; place-items: start center; }
-  // Узкий экран 4:3 слишком низкий для настроек и итогов: на это время снимаем
-  // пропорцию и ставим оверлей в поток, чтобы экран рос под содержимое, а не
-  // заставлял скроллить внутри телевизора. Канвас при этом прячем — растянутый
-  // по высоте он бы исказился, а за плотным меню его всё равно почти не видно.
-  .screen.menu { aspect-ratio: auto; min-height: 75vw;
-    canvas { display: none; }
-    .overlay { position: relative; inset: auto; min-height: 75vw; padding: 16px 12px; place-items: center; }
-  }
-  .sheet { gap: 6px; h2 { font-size: 1.8rem; } .hint { font-size: .8rem; } }
-  .final { font-size: 2.6rem; }
 }

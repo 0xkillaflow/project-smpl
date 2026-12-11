@@ -10,12 +10,12 @@
 //   ← { type: 'result', id, text, ms }
 //   ← { type: 'error', message, id? }
 
-import { env, pipeline } from '@huggingface/transformers';
+import { pipeline } from '@huggingface/transformers';
+import { setupModelEnv } from '../shared/model-env';
 
-// Модели берём только с Hugging Face (ONNX-версии от onnx-community);
-// после первой загрузки они лежат в Cache Storage браузера и работают офлайн.
-env.allowLocalModels = false;
-env.useBrowserCache = true;
+// ONNX-версии Whisper от onnx-community — через наш сервер, который держит их копию
+// (см. model-env.ts); после первой загрузки они лежат в кэше браузера и работают офлайн.
+setupModelEnv();
 
 type Transcriber = (audio: Float32Array, opts?: Record<string, unknown>) => Promise<{ text: string } | { text: string }[]>;
 

@@ -15,5 +15,80 @@ services:
       interval: 3s
       retries: 20
 
+  # Озвучка слов: Kokoro-82M v1.0 в Kokoro-FastAPI (PyTorch, фонемы — misaki; веса зашиты в образ).
+  # Своего состояния у контейнера нет: готовые клипы хранит Go-сервер в TTS_CACHE_DIR,
+  # поэтому контейнер можно пересоздавать и обновлять, ни один клип не пропадёт.
+  #
+  # Образ сторонний (github.com/remsky/Kokoro-FastAPI, личный проект), поэтому:
+  #  * закреплён по дайджесту, а не только по тегу: тег можно перезаписать, дайджест — нет.
+  #    Дайджест v0.10.0 сверен: образ собран GitHub Actions из коммита тега (f2a5270).
+  #    Обновление — осознанно: новый тег и дайджест; сервер сам заведёт под новую версию
+  #    отдельный каталог кэша (другая версия — другой звук);
+  #  * живёт во внутренней сети tts-internal: без интернета, без доступа к хосту и к базе.
+  #    Порт публикует шлюз tts-gate (ниже), пропуская только нужные Go адреса;
+  #  * без root-привилегий (cap_drop, no-new-privileges), файловая система только для чтения.
+  # Есть видеокарта NVIDIA — можно взять ghcr.io/remsky/kokoro-fastapi-gpu (тоже по дайджесту).
+  tts:
+    image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.10.0@sha256:f54c5960c2b9387f6349080a9944f8bc7e8cdb98a4ef9238cb0b0f9ff9795f44
+    container_name: inkling-tts
+    environment:
+      DEFAULT_VOICE: af_heart        # им модель прогревается при старте
+      ENABLE_WEB_PLAYER: "false"     # нам нужен только API
+      ENABLE_WEBSOCKET_TTS: "false"
+      API_LOG_LEVEL: INFO
+      # Веса уже в образе. По умолчанию (true) при каждом старте контейнер ходит на Hugging Face
+      # (проверка весов и счётчик скачиваний); в сети без интернета это только задержка старта.
+      DOWNLOAD_MODEL: "false"
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    networks: [tts-internal]
+    read_only: true
+    tmpfs:
+      # exec обязателен: espeak-ng (запасной фонемизатор misaki, им читаются британские голоса)
+      # копирует свою .so во временный каталог и загружает оттуда, а tmpfs по умолчанию noexec —
+      # тогда синтез падает с «failed to map segment from shared object».
+      - /tmp:exec,mode=1777
+      - /home/appuser                # кэши Python-библиотек (~/.cache)
+      - /app/api/temp_files          # временные файлы Kokoro-FastAPI (для mp3 без стриминга не используются)
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8880/health"]
+      interval: 5s
+      retries: 60
+      start_period: 30s
+
+  # Шлюз к озвучке: единственный выход контейнера tts наружу, только для Go-сервера на этой
+  # машине (127.0.0.1). Пропускает синтез, версию и проверку живости — см. docker/tts-gate.conf.
+  tts-gate:
+    image: nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+    container_name: inkling-tts-gate
+    depends_on: [tts]
+    networks: [tts-internal, tts-edge]
+    ports:
+      - "127.0.0.1:8880:8880"
+    volumes:
+      - ./docker/tts-gate.conf:/etc/nginx/nginx.conf:ro
+    user: "101:101"                  # пользователь nginx: root шлюзу не нужен
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      # Здоров, когда отвечает сама озвучка: make run-dev ждёт именно этого.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8880/health"]
+      interval: 5s
+      retries: 60
+      start_period: 30s
+
 volumes:
   pgdata:
+
+networks:
+  # Внутренняя: ни интернета, ни хоста — только tts и шлюз.
+  tts-internal:
+    internal: true
+  # Обычная: через неё шлюз публикует порт на хост.
+  tts-edge: {}

@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { AdminWord, AsrModel, GameSettings } from '../../core/models';
 import { WordPicture } from '../../shared/word-picture';
+import { AdminTts } from './admin-tts';
 
 /** Модели Whisper: размер скачивания примерный (q8), чтобы админ понимал цену выбора для учеников. */
 const ASR_MODELS: { key: AsrModel; title: string; note: string }[] = [
@@ -25,7 +26,7 @@ interface Draft { id?: number; en: string; pos: string; level: string; ru: strin
 @Component({
   selector: 'app-admin-games',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, WordPicture],
+  imports: [FormsModule, WordPicture, AdminTts],
   template: `
     @if (s(); as s) {
       <form class="card form" (ngSubmit)="saveSettings()">
@@ -69,6 +70,9 @@ interface Draft { id?: number; en: string; pos: string; level: string; ru: strin
         <div class="row"><button class="btn primary" type="submit" [disabled]="savingSettings()">Сохранить</button></div>
       </form>
     } @else { <div class="center"><span class="spinner"></span></div> }
+
+    <!-- Озвучка слов (Kokoro-82M) — свой блок со своим «Сохранить»: она хранится отдельно от настроек игр. -->
+    <app-admin-tts />
 
     <section class="card words">
       <div class="head">

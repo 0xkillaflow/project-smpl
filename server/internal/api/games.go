@@ -1,9 +1,9 @@
 package api
 
 // Игры — отдельный раздел (меню «Игры»). В отличие от тем, у игры нет
-// проверки на сервере: распознавание речи и сопоставление со словами идут
-// в браузере (Whisper), а сервер выдаёт слова, хранит настройки, партии
-// и события по словам, из которых строится статистика и подбор слов.
+// проверки на сервере: распознавание речи (Whisper) и сопоставление ответов идут
+// в браузере, а сервер выдаёт слова и их озвучку (Kokoro, см. tts.go), хранит
+// настройки, партии и события по словам, из которых строится статистика и подбор слов.
 
 import (
 	"context"
@@ -23,6 +23,9 @@ type gameInfo struct {
 	Subtitle string `json:"subtitle"`
 	Emoji    string `json:"emoji"`
 	Hint     string `json:"hint"`
+	// Игра на набор слова с клавиатуры (а не на произношение): аббревиатуры
+	// вроде TV, CD, IT ей не подходят — их не «напечатать по слуху».
+	typing bool
 }
 
 // Реестр игр. Новая игра = запись здесь + компонент в ui/src/app/games.
@@ -33,7 +36,17 @@ var games = []gameInfo{
 		Subtitle: "Назови слово по-английски — кораблик выстрелит",
 		Hint:     "Сверху падают слова на русском. Скажи любое из них по-английски вслух — кораблик собьёт его. Не успел — минус жизнь.",
 	},
+	{
+		Key: "star-dictation", Title: "Звёздный диктант", Emoji: "☄️",
+		Subtitle: "Услышь слово и напечатай — корабль стреляет буквами",
+		Hint: "Навстречу летят астероиды-слова, видна только первая буква. Слушай и печатай слово целиком — " +
+			"каждая буква летит снарядом. Не успел — астероид врежется в корабль.",
+		typing: true,
+	},
 }
+
+// Аббревиатуры (TV, CD, IT): в играх на набор их не выдаём, см. gameInfo.typing.
+const abbrevRe = `^[A-Z]{2,}$`
 
 func gameByKey(k string) (gameInfo, bool) {
 	for _, g := range games {
@@ -102,6 +115,8 @@ func (s *Server) handleAdminPutGameSettings(w http.ResponseWriter, r *http.Reque
 		s.fail(w, err)
 		return
 	}
+	// Другая модель распознавания — пусть сервер скачает её заранее (см. models.go).
+	go s.prefetchWhisper(context.WithoutCancel(r.Context()), in.ASRModel)
 	writeJSON(w, 200, in)
 }
 
@@ -145,9 +160,10 @@ func (s *Server) handleGame(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 	var withPictures, total int
-	_ = s.db.QueryRow(ctx, `SELECT count(*) FILTER (WHERE picture<>''), count(*) FROM words WHERE is_enabled`).Scan(&withPictures, &total)
+	_ = s.db.QueryRow(ctx, `SELECT count(*) FILTER (WHERE picture<>''), count(*) FROM words
+		WHERE is_enabled AND NOT ($1 AND en ~ '`+abbrevRe+`')`, g.typing).Scan(&withPictures, &total)
 	writeJSON(w, 200, map[string]any{
-		"game": g, "settings": s.gameSettings(ctx),
+		"game": g, "settings": s.gameSettings(ctx), "tts": s.ttsSettings(ctx), "ttsEngine": s.ttsEngine(),
 		"words": map[string]int{"withPictures": withPictures, "total": total},
 	})
 }
@@ -162,6 +178,9 @@ type gameWord struct {
 	POS     string   `json:"pos"`
 	Picture string   `json:"picture"`
 	Accept  []string `json:"accept"`
+	// Только варианты написания из админки (grey/gray): в диктанте слово набирают
+	// по звуку, и синонимы с тем же переводом из accept там засчитывать нельзя.
+	Alts []string `json:"alts"`
 }
 
 var levelRe = regexp.MustCompile(`^(A1|A2|B1|B2)$`)
@@ -171,7 +190,8 @@ var levelRe = regexp.MustCompile(`^(A1|A2|B1|B2)$`)
 // Слова выдаются пачкой; клиент дозапрашивает, когда пачка кончается, и передаёт
 // exclude — уже показанные в этой партии, чтобы они не повторялись подряд.
 func (s *Server) handleGameWords(w http.ResponseWriter, r *http.Request) {
-	if _, ok := gameByKey(r.PathValue("key")); !ok {
+	g, ok := gameByKey(r.PathValue("key"))
+	if !ok {
 		writeErr(w, 404, "Игра не найдена")
 		return
 	}
@@ -197,10 +217,13 @@ func (s *Server) handleGameWords(w http.ResponseWriter, r *http.Request) {
 	// чаще слово уже встречалось, чем самое редкое в выборке. Так новые и
 	// упущенные слова выпадают чаще, а база прокручивается целиком.
 	// accept — все англ. варианты: alts + слова с тем же переводом (большой → big/large).
+	// История берётся только по этой игре: назвать слово вслух и написать его
+	// на слух — разные навыки, и успехи в одной игре не должны прятать слово в другой.
 	rows, err := s.db.Query(r.Context(), `
 		WITH hist AS (
-			SELECT word_id, count(*) n, count(*) FILTER (WHERE NOT hit) miss
-			FROM game_events WHERE user_id=$1 GROUP BY word_id
+			SELECT e.word_id, count(*) n, count(*) FILTER (WHERE NOT e.hit) miss
+			FROM game_events e JOIN game_sessions gs ON gs.id=e.session_id
+			WHERE e.user_id=$1 AND gs.game=$6 GROUP BY e.word_id
 		), pool AS (
 			SELECT w.id, w.en, w.ru, w.level, w.pos, w.picture, w.alts,
 			       coalesce(h.n,0) n, coalesce(h.miss,0) miss
@@ -208,15 +231,16 @@ func (s *Server) handleGameWords(w http.ResponseWriter, r *http.Request) {
 			WHERE w.is_enabled AND (NOT $2 OR w.picture<>'')
 			  AND (cardinality($3::text[])=0 OR w.level = ANY($3::text[]))
 			  AND NOT (w.id = ANY($4::bigint[]))
+			  AND NOT ($7 AND w.en ~ '`+abbrevRe+`')
 		)
-		SELECT p.id, p.en, p.ru, p.level, p.pos, p.picture,
+		SELECT p.id, p.en, p.ru, p.level, p.pos, p.picture, p.alts,
 		       ARRAY(SELECT DISTINCT a FROM (
 		           SELECT unnest(p.alts) a
 		           UNION SELECT o.en FROM words o WHERE o.is_enabled AND lower(o.ru)=lower(p.ru)
 		       ) x)
 		FROM pool p
 		ORDER BY -ln(1 - random()) / ((1 + 2.0*p.miss/greatest(p.n,1)) / power(1 + p.n - (SELECT min(n) FROM pool), 2))
-		LIMIT $5`, me(r).UserID, onlyPictures, levels, exclude, limit)
+		LIMIT $5`, me(r).UserID, onlyPictures, levels, exclude, limit, g.Key, g.typing)
 	if err != nil {
 		s.fail(w, err)
 		return
@@ -225,7 +249,7 @@ func (s *Server) handleGameWords(w http.ResponseWriter, r *http.Request) {
 	out := []gameWord{}
 	for rows.Next() {
 		var x gameWord
-		if err := rows.Scan(&x.ID, &x.EN, &x.RU, &x.Level, &x.POS, &x.Picture, &x.Accept); err != nil {
+		if err := rows.Scan(&x.ID, &x.EN, &x.RU, &x.Level, &x.POS, &x.Picture, &x.Alts, &x.Accept); err != nil {
 			s.fail(w, err)
 			return
 		}
@@ -604,6 +628,10 @@ func (s *Server) handleAdminCreateWord(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, err)
 		return
 	}
+	// Новое слово сразу озвучиваем в фоне — первый ученик не будет ждать синтеза.
+	if enabled {
+		s.StartPrewarm(context.WithoutCancel(r.Context()))
+	}
 	writeJSON(w, 201, map[string]any{"id": id})
 }
 
@@ -636,6 +664,10 @@ func (s *Server) handleAdminUpdateWord(w http.ResponseWriter, r *http.Request) {
 	if tag.RowsAffected() == 0 {
 		writeErr(w, 404, "Слово не найдено")
 		return
+	}
+	// Поменялось написание — нужен новый клип; прежний остаётся в кэше (вдруг вернут).
+	if enabled {
+		s.StartPrewarm(context.WithoutCancel(r.Context()))
 	}
 	writeJSON(w, 200, map[string]any{"ok": true})
 }

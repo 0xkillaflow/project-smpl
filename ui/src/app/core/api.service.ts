@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   AdminExercise, AdminOverview, AdminTopic, AdminUser, AdminWord, GameDetail, GameSessionResult, GameSettings, GameStats,
-  GameSummary, GameWord, HistoryItem, LlmSettings, NextExercise, Profile, SubmitResult, TopicDetail, TopicListItem, TopicStats, User,
+  GameSummary, GameWord, HistoryItem, LlmSettings, NextExercise, Profile, SubmitResult, TopicDetail, TopicListItem, TopicStats, TtsSettings, TtsStatus, User,
 } from './models';
 
 const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -91,6 +91,11 @@ export class Api {
   deleteExercise(id: number) { return this.del<{ ok: boolean; disabled: boolean }>(`/admin/exercises/${id}`); }
   gameSettings() { return this.get<GameSettings>('/admin/games/settings'); }
   saveGameSettings(s: GameSettings) { return this.put<GameSettings>('/admin/games/settings', s); }
+  ttsSettings() { return this.get<TtsSettings>('/admin/tts'); }
+  saveTtsSettings(s: TtsSettings) { return this.put<TtsSettings>('/admin/tts', s); }
+  ttsStatus() { return this.get<TtsStatus>('/admin/tts/status'); }
+  /** Удалить из кэша клипы версий движка, отличных от текущей. */
+  removeStaleTts() { return this.del<TtsStatus>('/admin/tts/cache/stale'); }
   adminWords(q: { q?: string; level?: string; picture?: string; offset?: number; limit?: number }) {
     const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)]));
     return this.get<{ total: number; items: AdminWord[] }>(`/admin/words?${p}`);

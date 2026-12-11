@@ -1,0 +1,159 @@
+<!-- «Звёздный диктант» в космическом телевизоре: тот же корпус, что у «Словобоя»
+     (shared/_tv.scss), но мятный, с антенной-маяком, ножками и табло канала.
+     Внутри экрана — canvas с полётом, HUD и экраны старта/паузы/итогов. -->
+<div class="tv">
+  <div class="antenna" aria-hidden="true"><i class="l"></i><i class="r"></i></div>
+  <div class="cabinet">
+    <div class="bezel">
+      <!-- menu: на телефоне экран старта/итогов не влезает в 4:3 — даём экрану расти по высоте.
+           Клик по экрану во время игры возвращает фокус полю ввода (и открывает клавиатуру на телефоне). -->
+      <div class="screen" #screen [class.menu]="phase() === 'setup' || phase() === 'over'"
+           (pointerdown)="phase() === 'playing' && focusKeys()">
+        <canvas #canvas></canvas>
+        <!-- Невидимое поле ловит набор: и с обычной, и с экранной клавиатуры. -->
+        <input #keys class="keys-trap" type="text" inputmode="text" autocomplete="off" autocapitalize="off"
+               autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Набирай слово по буквам" (input)="onInput()" />
+
+        @if (engine && (phase() === 'playing' || phase() === 'paused')) {
+          <div class="hud">
+            <div class="lives" [attr.aria-label]="'Жизней: ' + engine.lives()">
+              @for (i of hearts(); track i) {
+                <svg viewBox="0 0 100 100" [class.lost]="i >= engine.lives()"><path d="M50 88Q10 62 10 36Q10 14 30 14Q44 14 50 28Q56 14 70 14Q90 14 90 36Q90 62 50 88Z" /></svg>
+              }
+            </div>
+            <div class="score">
+              <b>{{ engine.score() | number }}</b>
+              @if (engine.combo() > 1) { <span class="combo">комбо ×{{ engine.combo() }}</span> }
+            </div>
+            <div class="right">
+              <span class="lvl">ур. {{ engine.level() }}</span>
+              <button class="hud-btn" [disabled]="!engine.hasFocus()" (click)="repeat()" title="Повторить слово (пробел)" aria-label="Повторить слово">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" /><path class="w" d="M16 8q3 4 0 8M19 5q6 7 0 14" /></svg>
+              </button>
+              <button class="hud-btn ru" [disabled]="!engine.hasFocus()" (click)="hint()" title="Показать перевод (Enter) — очки за слово ×½" aria-label="Показать перевод">ру</button>
+              <button class="hud-btn" (click)="phase() === 'playing' ? pause() : resume()" [attr.aria-label]="phase() === 'playing' ? 'Пауза' : 'Продолжить'">
+                {{ phase() === 'playing' ? '❚❚' : '▶' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        @switch (phase()) {
+          @case ('setup') {
+            <div class="overlay">
+              <div class="sheet">
+                <h2><span class="em">{{ detail().game.emoji }}</span> {{ detail().game.title }}</h2>
+                <p class="hint">{{ detail().game.hint }}</p>
+
+                <div class="opts">
+                  <div class="levels" role="group" aria-label="Уровни слов">
+                    @for (l of LEVELS; track l) {
+                      <button class="chip" [class.on]="prefs().levels.includes(l)" (click)="toggleLevel(l)">{{ l }}</button>
+                    }
+                  </div>
+                  <div class="lives-info">
+                    {{ detail().words.total | number }} слов · жизней:
+                    @for (i of hearts(); track i) { <svg viewBox="0 0 100 100"><path d="M50 88Q10 62 10 36Q10 14 30 14Q44 14 50 28Q56 14 70 14Q90 14 90 36Q90 62 50 88Z" /></svg> }
+                  </div>
+                </div>
+
+                <div class="voice-box">
+                  @if (voice().engine === 'browser') {
+                    <p class="small">🗣️ Слова читает голос браузера — без загрузки, но звучит он у всех по-разному.</p>
+                    <button class="btn small" (click)="testVoice()">▶ Проверить голос</button>
+                  } @else {
+                    @switch (tts.state()) {
+                      @case ('ready') {
+                        <!-- Разделитель — текстом: Angular выкидывает узлы из одних пробелов между тегами, и слова слипались. -->
+                        <p class="small"><span class="ok">● озвучка готова</span> · <span class="faint">нейросеть Kokoro-82M</span></p>
+                        <button class="btn small" (click)="testVoice()">▶ Проверить голос</button>
+                      }
+                      @case ('error') {
+                        <p class="small err">Озвучка недоступна: {{ tts.error() }}</p>
+                        <div class="row-btns">
+                          <button class="btn small" (click)="retryVoice()">Ещё раз</button>
+                          <button class="btn small ghost" (click)="useBrowserVoice()">Голос браузера</button>
+                        </div>
+                      }
+                      @default {
+                        <p class="small faint">Подключаю озвучку…</p>
+                      }
+                    }
+                  }
+                </div>
+
+                @if (startError()) { <p class="small err">{{ startError() }}</p> }
+                <button class="btn primary go" [disabled]="!canStart()" (click)="start()">Старт <kbd>Enter</kbd></button>
+                <p class="keys faint"><b>пробел</b> — повторить слово · <b>Enter</b> — перевод (½ очков) · <b>Tab</b> — другое слово · <b>Esc</b> — пауза</p>
+              </div>
+            </div>
+          }
+          @case ('paused') {
+            <div class="overlay">
+              <div class="sheet compact">
+                <h2>Пауза</h2>
+                <p class="hint">Астероиды замерли.</p>
+                <div class="row-btns">
+                  <button class="btn primary" (click)="resume()">Продолжить <kbd>Esc</kbd></button>
+                  <button class="btn ghost" (click)="quit()">Закончить</button>
+                </div>
+              </div>
+            </div>
+          }
+          @case ('over') {
+            @if (engine; as e) {
+              <div class="overlay">
+                <div class="sheet">
+                  <h2>Полёт окончен</h2>
+                  @if (result()?.isRecord) { <div class="record">🏆 Новый рекорд!</div> }
+                  <div class="final">{{ e.score() | number }}</div>
+                  <div class="stats-row">
+                    <span><b>{{ e.hits() }}</b> слов</span>
+                    <span><b>{{ e.misses() }}</b> упущено</span>
+                    <span><b>{{ accuracy() }}%</b> точность</span>
+                    <span><b>{{ e.wrongCalls }}</b> опечаток</span>
+                    <span><b>×{{ e.bestCombo }}</b> комбо</span>
+                    <span><b>{{ e.level() }}</b> уровень</span>
+                  </div>
+                  @if (e.missed.length) {
+                    <p class="small">Повтори упущенные слова:</p>
+                    <div class="missed">
+                      @for (w of e.missed; track $index) {
+                        <span class="mw"><b>{{ w.en }}</b> — {{ w.ru }}</span>
+                      }
+                    </div>
+                  }
+                  @if (saving()) { <p class="small faint">Сохраняю…</p> }
+                  @if (result()?.error) { <p class="small err">{{ result()?.error }}</p> }
+                  <div class="row-btns">
+                    <button class="btn primary" (click)="start()" [disabled]="saving()">Ещё раз <kbd>Enter</kbd></button>
+                    <button class="btn ghost" (click)="toSetup()">Настройки</button>
+                  </div>
+                </div>
+              </div>
+            }
+          }
+        }
+
+        <div class="scan" aria-hidden="true"></div>
+        <div class="glare" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="brand">Inkling</div>
+      <div class="lcd" aria-label="Уровень">CH {{ (engine?.level() ?? 1) | number: '2.0-0' }}</div>
+      <button class="knob" [class.turned]="prefs().muted" (click)="toggleMute()" [attr.aria-label]="prefs().muted ? 'Включить звуки' : 'Выключить звуки'"></button>
+      <span class="knob-label">{{ prefs().muted ? 'звук выкл' : 'звук' }}</span>
+      <button class="push" [disabled]="phase() !== 'playing' || !engine?.hasFocus()" (click)="repeat()" aria-label="Повторить слово"></button>
+      <span class="knob-label">повтор</span>
+      <button class="knob" [class.turned]="phase() === 'paused'" [disabled]="phase() !== 'playing' && phase() !== 'paused'"
+              (click)="phase() === 'playing' ? pause() : resume()" aria-label="Пауза"></button>
+      <span class="knob-label">пауза</span>
+      <span class="led" [class.on]="tts.state() === 'ready'" [class.wait]="tts.state() === 'loading'" [class.talk]="tts.speaking()"
+            [title]="tts.state() === 'ready' ? 'Озвучка готова' : 'Озвучка недоступна'"></span>
+      <div class="grill" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="feet" aria-hidden="true"><i></i><i></i></div>
+</div>

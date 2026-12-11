@@ -3,13 +3,14 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api.service';
 import { GameDetail } from '../../core/models';
 import { GameStatsPanel } from '../../games/game-stats';
+import { StarDictation } from '../../games/star-dictation/star-dictation';
 import { WordBlaster } from '../../games/word-blaster/word-blaster';
 
 /** Страница игры: сама игра (по ключу) + общая статистика под ней. */
 @Component({
   selector: 'app-game-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, WordBlaster, GameStatsPanel],
+  imports: [RouterLink, WordBlaster, StarDictation, GameStatsPanel],
   template: `
     <div class="page">
       <a routerLink="/games" class="back">← все игры</a>
@@ -17,6 +18,7 @@ import { WordBlaster } from '../../games/word-blaster/word-blaster';
       @if (detail(); as d) {
         @switch (d.game.key) {
           @case ('word-blaster') { <app-word-blaster [detail]="d" (finished)="version.set(version() + 1)" /> }
+          @case ('star-dictation') { <app-star-dictation [detail]="d" (finished)="version.set(version() + 1)" /> }
           @default { <div class="alert bad">Эта игра пока не поддерживается интерфейсом.</div> }
         }
         <app-game-stats [key]="d.game.key" [version]="version()" />

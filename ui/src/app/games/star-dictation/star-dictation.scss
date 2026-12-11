@@ -1,0 +1,81 @@
+// «Звёздный диктант»: общий корпус — в shared/_tv.scss. Здесь тема «космического»
+// телевизора (мятный корпус в крапинку, антенна-маяк, ножки, табло канала,
+// кнопка повтора) и элементы, нужные только этой игре.
+
+@use '../shared/tv';
+
+:host { --tv-body: #7fc9b8; --tv-panel: #d4efe6; }
+:host-context([data-theme='dark']) { --tv-body: #3d8073; --tv-panel: #2c534c; }
+
+.cabinet {
+  // Вместо древесных волокон — «звёздная» крапинка и плавные скруглённые углы.
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, .28) 0 1.5px, transparent 2.5px) 0 0 / 26px 26px,
+    radial-gradient(circle, rgba(42, 39, 51, .08) 0 1.5px, transparent 2.5px) 13px 13px / 26px 26px,
+    var(--tv-body);
+  border-radius: 46px 42px 48px 44px / 42px 48px 44px 46px;
+}
+
+// Антенна: длинный ус с мигающим маяком и короткий с «тарелкой».
+.antenna {
+  i.l { height: 78px; transform: rotate(-22deg); }
+  i.r { height: 44px; transform: rotate(34deg); }
+  i.l::after { background: #ffd166; box-shadow: 0 0 12px #ffd166; animation: beacon 1.8s ease-in-out infinite; }
+  i.r::after { width: 24px; height: 12px; left: -10px; top: -8px; border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; background: #ef6f6c; }
+}
+
+// Ножки в стиле 60-х, разведённые в стороны.
+.feet {
+  padding: 0 120px;
+  i { width: 14px; height: 38px; border-radius: 0 0 8px 8px; transform-origin: top center; }
+  i:first-child { transform: rotate(14deg); }
+  i:last-child { transform: rotate(-14deg); }
+}
+
+// Поле ввода невидимо, но живое: в него идёт набор с экранной клавиатуры телефона.
+// 16px — иначе iOS при фокусе приближает страницу.
+.keys-trap {
+  position: absolute; left: 50%; bottom: 8px; width: 1px; height: 1px; padding: 0; border: 0;
+  opacity: 0; font-size: 16px; pointer-events: none; z-index: 0;
+}
+
+.hud-btn {
+  display: grid; place-items: center; padding: 0;
+  svg { width: 18px; height: 18px; fill: #2a2733; stroke: #2a2733; stroke-width: 1.5; stroke-linejoin: round; }
+  svg .w { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+  &.ru { font: 800 .85rem var(--font-body); }
+  &:disabled { opacity: .45; cursor: default; }
+}
+
+.voice-box {
+  width: 100%; padding: 12px 14px; border: 2px dashed rgba(255, 246, 227, .45); border-radius: 16px 10px 18px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  .ok { color: #8cc084; font-weight: 800; }
+}
+.keys b { font-weight: 800; }
+.mw b { margin-right: 2px; }
+
+// ---- панель --------------------------------------------------------------------
+.lcd {
+  font: 700 .95rem ui-monospace, Menlo, monospace; letter-spacing: .08em; color: #7dffb0; white-space: nowrap;
+  background: #1c2a2a; border: 2.5px solid #2a2733; border-radius: 6px; padding: 2px 8px; margin-bottom: 6px;
+  text-shadow: 0 0 6px rgba(125, 255, 176, .7); box-shadow: inset 0 0 8px rgba(0, 0, 0, .6);
+}
+.push {
+  width: 46px; height: 46px; border-radius: 50%; cursor: pointer; margin-top: 4px;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .7), transparent 45%), #ef6f6c;
+  border: 3px solid #2a2733; box-shadow: 2px 4px 0 #2a2733; transition: transform .08s, box-shadow .08s;
+  &:active:not(:disabled) { transform: translateY(3px); box-shadow: 1px 1px 0 #2a2733; }
+  &:disabled { cursor: default; filter: saturate(.4); opacity: .8; }
+}
+.led.wait { background: #ffd166; animation: blink .8s infinite; }
+
+@keyframes beacon { 50% { box-shadow: 0 0 2px #ffd166; filter: brightness(.75); } }
+
+@media (max-width: 760px) {
+  .feet { padding: 0 50px; i { height: 20px; width: 10px; } }
+  .lcd { margin: 0; font-size: .8rem; }
+  .push { width: 36px; height: 36px; margin: 0; }
+  .hud-btn svg { width: 15px; height: 15px; }
+  .keys { display: none; } // на телефоне нет Tab/Esc — подсказка только сбивает
+}

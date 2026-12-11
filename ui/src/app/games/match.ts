@@ -159,6 +159,20 @@ export function matchTargets(text: string, targets: MatchTarget[], tol: Toleranc
   return hit;
 }
 
+/**
+ * Написания, которые на слух не отличить от слова: омофоны (flour/flower) и
+ * британский/американский вариант (colour/color). Нужны «Звёздному диктанту»:
+ * слово там пишут по звуку, и любое из них — честный ответ.
+ */
+export function soundAlikes(word: string): string[] {
+  const w = word.toLowerCase();
+  const out = new Set<string>(HOMO.get(w) ?? []);
+  if (BR_US[w]) out.add(BR_US[w]);
+  for (const [br, us] of Object.entries(BR_US)) if (us === w) out.add(br);
+  out.delete(w);
+  return [...out];
+}
+
 /** Похоже ли распознанное на «пустышку» Whisper (шум, тишина), которую не стоит показывать. */
 export function isNoise(text: string): boolean {
   const t = tokenize(text).join(' ');

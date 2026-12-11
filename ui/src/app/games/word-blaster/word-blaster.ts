@@ -8,8 +8,9 @@ import { GameDetail, GameWord } from '../../core/models';
 import { AsrResult, AsrService } from '../asr/asr.service';
 import { isNoise, matchTargets } from '../match';
 import { WordPicture } from '../../shared/word-picture';
-import { H, W, WordBlasterEngine, preloadPicture } from './engine';
-import { Sfx } from './sfx';
+import { H, W, WordBlasterEngine } from './engine';
+import { preloadPicture } from '../shared/draw';
+import { Sfx } from '../shared/sfx';
 
 type Phase = 'setup' | 'playing' | 'paused' | 'over';
 type WordSet = 'pictures' | 'all';

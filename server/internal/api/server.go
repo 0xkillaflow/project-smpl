@@ -17,6 +17,7 @@ import (
 
 	"inkling/server/internal/auth"
 	"inkling/server/internal/llm"
+	"inkling/server/internal/tts"
 )
 
 type Server struct {
@@ -24,6 +25,8 @@ type Server struct {
 	auth      *auth.Manager
 	llm       *llm.Client
 	staticDir string
+	models    *modelStore  // файлы нейросетей для браузера (Whisper), см. models.go
+	tts       *tts.Service // озвучка слов на сервере, см. tts.go
 }
 
 func New(db *pgxpool.Pool, staticDir string) *Server {
@@ -32,12 +35,19 @@ func New(db *pgxpool.Pool, staticDir string) *Server {
 
 func (s *Server) SetAuth(am *auth.Manager) { s.auth = am }
 
+// UseTTS включает озвучку слов на сервере.
+func (s *Server) UseTTS(svc *tts.Service) { s.tts = svc }
+
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 
 	// public
 	mux.HandleFunc("POST /api/auth/login", s.handleLogin)
 	mux.HandleFunc("GET /api/health", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, 200, map[string]string{"status": "ok"}) })
+	if s.models != nil {
+		// Без входа: воркер браузера качает файлы обычным fetch без токена, а модели и так публичные.
+		mux.HandleFunc("GET /api/models/{path...}", s.handleModelFile)
+	}
 
 	// user
 	user := func(p string, h http.HandlerFunc) { mux.Handle(p, s.requireAuth(h)) }
@@ -45,6 +55,7 @@ func (s *Server) Handler() http.Handler {
 	user("PATCH /api/me", s.handleUpdateMe)
 	user("POST /api/me/password", s.handleChangePassword)
 	user("GET /api/me/profile", s.handleProfile)
+	user("GET /api/tts", s.handleTTS) // озвучка слова: mp3 из постоянного кэша или свежий синтез, см. tts.go
 
 	user("GET /api/topics", s.handleTopics)
 	user("GET /api/topics/{slug}", s.handleTopic)
@@ -79,6 +90,10 @@ func (s *Server) Handler() http.Handler {
 	admin("DELETE /api/admin/exercises/{id}", s.handleAdminDeleteExercise)
 	admin("GET /api/admin/games/settings", s.handleAdminGetGameSettings)
 	admin("PUT /api/admin/games/settings", s.handleAdminPutGameSettings)
+	admin("GET /api/admin/tts", s.handleAdminGetTTS) // озвучка слов (Kokoro-82M), см. tts.go
+	admin("PUT /api/admin/tts", s.handleAdminPutTTS)
+	admin("GET /api/admin/tts/status", s.handleAdminTTSStatus)
+	admin("DELETE /api/admin/tts/cache/stale", s.handleAdminRemoveStaleTTS)
 	admin("GET /api/admin/words", s.handleAdminWords)
 	admin("POST /api/admin/words", s.handleAdminCreateWord)
 	admin("PUT /api/admin/words/{id}", s.handleAdminUpdateWord)

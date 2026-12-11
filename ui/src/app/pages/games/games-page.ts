@@ -14,7 +14,7 @@ import { Doodle } from '../../shared/doodle';
     <div class="page">
       <header>
         <h1><span class="marker">Игры</span></h1>
-        <p class="muted lead">Слова учатся быстрее, когда их нужно произнести вслух — и вовремя.</p>
+        <p class="muted lead">Слова учатся быстрее, когда их нужно произнести, услышать и написать — и вовремя.</p>
       </header>
 
       @if (error()) { <div class="alert bad">{{ error() }}</div> }
@@ -22,7 +22,7 @@ import { Doodle } from '../../shared/doodle';
       <div class="games">
         @for (g of games(); track g.key; let i = $index) {
           <a class="card game" [class.alt]="i % 2" [routerLink]="['/games', g.key]">
-            <div class="tv-mini" aria-hidden="true"><span>{{ g.emoji }}</span></div>
+            <div class="tv-mini" [attr.data-game]="g.key" aria-hidden="true"><span>{{ g.emoji }}</span></div>
             <div class="body">
               <h2>{{ g.title }}</h2>
               <p class="muted">{{ g.subtitle }}</p>
@@ -61,6 +61,8 @@ import { Doodle } from '../../shared/doodle';
       flex: none; width: 96px; height: 78px; border: 3px solid var(--line); border-radius: 18px 14px 20px 16px; background: #eaa35c;
       display: grid; place-items: center; box-shadow: var(--shadow-sm); position: relative;
     }
+    /* Цвет корпуса — как у телевизора внутри игры, чтобы карточку узнавали. */
+    .tv-mini[data-game='star-dictation'] { background: #7fc9b8; border-radius: 24px 20px 26px 22px; }
     .tv-mini span { width: 70px; height: 52px; border-radius: 12px / 14px; background: #1d2350; border: 2.5px solid var(--line);
                     display: grid; place-items: center; font-size: 1.8rem; }
     .tv-mini::before, .tv-mini::after { content: ''; position: absolute; top: -16px; width: 3px; height: 18px; background: var(--line); border-radius: 2px; }

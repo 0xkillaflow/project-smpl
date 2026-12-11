@@ -276,9 +276,42 @@ export interface GameSettings {
   tolerance: 'strict' | 'normal' | 'lenient';
 }
 
+/** Движок озвучки: нейросеть Kokoro-82M на сервере или встроенный синтез речи ОС. */
+export type TtsEngine = 'kokoro' | 'browser';
+
+/** Настройки озвучки слов (админка → Игры → Озвучка). */
+export interface TtsSettings {
+  engine: TtsEngine;
+  /** Пул голосов Kokoro: каждому слову — случайный из пула. */
+  voices: string[];
+  /** Второй голос для смешивания стилей; пусто — без смешивания. */
+  mixVoice: string;
+  /** Доля второго голоса в смеси, 0.05–0.95. */
+  mixRatio: number;
+  speed: number;
+  /** Скорость повтора по пробелу. */
+  repeatSpeed: number;
+  volume: number;
+}
+
+/** Состояние серверной озвучки (админка → Игры → Озвучка). */
+export interface TtsStatus {
+  /** Адрес контейнера Kokoro-FastAPI. */
+  url: string;
+  available: boolean;
+  error: string;
+  /** Версия движка: каталог кэша и часть адреса клипа; пусто — сервер ещё ни разу не ответил. */
+  engine: string;
+  cache: { dir: string; versions: { engine: string; clips: number; bytes: number }[] };
+  prewarm: { running: boolean; total: number; done: number; synthesized: number; failed: number; error: string };
+}
+
 export interface GameDetail {
   game: GameInfo;
   settings: GameSettings;
+  tts: TtsSettings;
+  /** Версия движка озвучки на сервере — входит в адрес клипа (см. TtsService.configure). */
+  ttsEngine: string;
   words: { total: number; withPictures: number };
 }
 
@@ -292,6 +325,8 @@ export interface GameWord {
   picture: string;
   /** Все английские варианты, которые засчитываются. */
   accept: string[];
+  /** Только варианты написания из админки (без синонимов по переводу). */
+  alts: string[];
 }
 
 export interface GameEvent {

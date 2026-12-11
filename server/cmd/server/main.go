@@ -16,6 +16,7 @@ import (
 	"inkling/server/internal/db"
 	"inkling/server/internal/seed"
 	_ "inkling/server/internal/trainer/questions" // registers the trainer
+	"inkling/server/internal/tts"
 )
 
 func main() {
@@ -40,6 +41,9 @@ func main() {
 	}
 
 	srv := api.New(pool, cfg.StaticDir)
+	srv.UseModels(cfg.ModelsDir)
+	speech := tts.NewService(tts.NewKokoro(cfg.TTSURL, cfg.TTSAPIKey), tts.NewStore(cfg.TTSCacheDir))
+	srv.UseTTS(speech)
 	secret, err := api.Bootstrap(ctx, srv, cfg)
 	if err != nil {
 		slog.Error("bootstrap", "err", err)
@@ -54,6 +58,15 @@ func main() {
 			slog.Error("http", "err", err)
 			stop()
 		}
+	}()
+	// Модель распознавания — на сервер заранее, в фоне: первый запуск скачает ~270 МБ
+	// с Hugging Face (Whisper base), дальше файлы уже лежат в MODELS_DIR и проверка занимает миллисекунды.
+	go srv.PrefetchModels(ctx)
+	// Озвучка: узнать версию движка и в фоне озвучить словарь тем, чего ещё нет в кэше.
+	// Контейнер ещё не поднялся — предозвучка дождётся его сама.
+	go func() {
+		speech.Start(ctx)
+		srv.StartPrewarm(ctx)
 	}()
 	<-ctx.Done()
 	shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)

@@ -29,7 +29,7 @@ import { WordPicture } from '../shared/word-picture';
             <div class="tile"><div class="v">{{ s.totals.maxLevel || '—' }}</div><div class="k">макс. уровень</div></div>
             <div class="tile"><div class="v">{{ s.totals.minutes | number: '1.0-0' }}</div><div class="k">минут в игре</div></div>
             <div class="tile"><div class="v">{{ s.totals.today }}</div><div class="k">слов сегодня</div></div>
-            <div class="tile" title="Распознанные фразы, не совпавшие ни с одним словом на экране"><div class="v">{{ s.totals.wrongCalls }}</div><div class="k">мимо цели</div></div>
+            <div class="tile" [title]="key() === 'star-dictation' ? 'Опечатки: буквы, которые отскочили от астероида' : 'Распознанные фразы, не совпавшие ни с одним словом на экране'"><div class="v">{{ s.totals.wrongCalls }}</div><div class="k">мимо цели</div></div>
           </div>
 
           <h4>Последние партии</h4>

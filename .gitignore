@@ -5,6 +5,8 @@ admin-credentials.txt
 
 # build output
 server/bin/
+server/models/
+server/tts-cache/
 ui/dist/
 ui/.angular/
 ui/node_modules/
