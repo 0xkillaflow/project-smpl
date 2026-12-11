@@ -80,9 +80,13 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block
 // ---- экраны поверх игры -----------------------------------------------------------
 .overlay {
   position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 18px;
-  background: rgba(22, 20, 48, .72); backdrop-filter: blur(2px); overflow: auto;
+  background: rgba(22, 20, 48, .72); overflow: auto;
   animation: fade .2s ease-out;
 }
+// Фон за меню размываем фильтром на самом canvas, а не backdrop-filter на оверлее:
+// браузеры не перерисовывают backdrop-filter, когда меняется canvas под ним, и
+// анимация за меню «оживала» только при прокрутке страницы.
+.screen:has(> .overlay) canvas { filter: blur(2px); }
 .sheet {
   width: min(560px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px;
   margin: auto;
