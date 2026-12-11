@@ -73,7 +73,6 @@ interface Rock {
   shown: number;        // сколько букв уже долетело до ячеек
   pop: Map<number, number>;  // ячейка → время, когда в неё легла буква (анимация)
   jolt: number;         // тряска от неверной буквы
-  grace: number;        // мс отсрочки у щита, пока игрок допечатывает
   done: boolean;        // слово набрано, летят последние снаряды
   reward: number;
   // геометрия текущего кадра
@@ -318,7 +317,7 @@ export class StarDictationEngine {
       craters: Array.from({ length: 4 }, () => ({ a: Math.random() * Math.PI * 2, d: 0.35 + Math.random() * 0.45, r: 5 + Math.random() * 7 })),
       cracks: Array.from({ length: 4 }, () => crackPath()),
       color: ROCK_COLORS[this.uid % ROCK_COLORS.length],
-      hint: !inc.audio, autoHint: !inc.audio, shown: 0, pop: new Map(), jolt: 0, grace: 0, done: false, reward: 0,
+      hint: !inc.audio, autoHint: !inc.audio, shown: 0, pop: new Map(), jolt: 0, done: false, reward: 0,
       x: VP.x, y: VP.y, sc: 0.5, k: 0, rx: 0, ry: 0,
     };
     this.rocks.push(rock);
@@ -365,12 +364,8 @@ export class StarDictationEngine {
       if (this.over) break; // последняя жизнь сгорела — остальное уже не считается
       if (r.done) continue;
       if (r.p >= 1) {
-        // Отсрочка у щита: игрок уже печатает это слово — даём до секунды
-        // допечатать, иначе обидно терять жизнь на последней букве.
-        if (r === this.focus && r.typing.typed.length > 0 && r.grace < 1000) {
-          r.grace += dt * 1000;
-          continue;
-        }
+        // Недобитое слово разбивается о щит сразу, даже если его уже начали печатать:
+        // отсрочка «на допечатку» выглядела как зависание астероида у щита.
         this.crash(r);
         continue;
       }
@@ -580,7 +575,6 @@ export class StarDictationEngine {
     // К щиту приходит нижний край, а не центр: крупная глыба бьётся о щит там же, где мелкая,
     // и не наползает на корабль.
     r.y = VP.y + (NEAR_Y - VP.y) * r.k - (r.ry - 46) * r.sc;
-    if (r.p >= 1 && r.grace > 0) r.x += Math.sin(this.wall / 30) * 3; // дрожит у щита
   }
 
   private slotPos(r: Rock, slot: number) {
@@ -625,7 +619,6 @@ export class StarDictationEngine {
     this.drawSpace(c);
     const order = [...this.rocks].sort((a, b) => a.p - b.p);
     for (const r of order) this.drawRock(c, r);
-    this.drawLock(c);
     this.drawShield(c);
     this.drawShip(c);
     for (const s of this.shots) this.drawShot(c, s);
@@ -841,23 +834,6 @@ export class StarDictationEngine {
       c.globalAlpha = 1 - ph;
       c.beginPath(); c.arc(6, 0, 6 + ph * 14, -0.7, 0.7); c.stroke();
     }
-    c.restore();
-  }
-
-  /** Луч прицела от носа корабля к слову. */
-  private drawLock(c: CanvasRenderingContext2D) {
-    const r = this.focus;
-    if (!r || !this.running()) return;
-    const { x: gx, y: gy } = this.ship.nose(this.pose());
-    c.save();
-    c.strokeStyle = 'rgba(255,209,102,.45)';
-    c.lineWidth = 2;
-    c.setLineDash([4, 9]);
-    c.lineDashOffset = -this.wall / 30;
-    c.beginPath();
-    c.moveTo(gx, gy);
-    c.lineTo(r.x, r.y + r.ry * r.sc);
-    c.stroke();
     c.restore();
   }
 
