@@ -3,6 +3,8 @@ import { GameEvent, GameWord } from '../../core/models';
 import { pictureSrc } from '../../shared/word-picture';
 import { loadImage, mix, roundRect, star } from '../shared/draw';
 import { Sfx } from '../shared/sfx';
+import { Ship, ShipPose } from './ship';
+import { Sky } from './sky';
 import { Slot, Typing } from './spelling';
 
 // Движок «Звёздного диктанта». Как и «Словобой», всё поле — один <canvas> в
@@ -13,6 +15,10 @@ import { Slot, Typing } from './spelling';
 // и движется медленно, у корабля — большой и быстрый, поэтому опасность
 // нарастает естественно. На астероиде — ряд ячеек под буквы: видна только
 // первая, остальное игрок набирает по озвучке, и каждая буква летит снарядом.
+//
+// Корабль (ship.ts) и небесные тела (sky.ts) живут в той же перспективе с центром
+// в VP: камера сзади-сверху, нос корабля смотрит в точку схода, планеты проплывают
+// мимо, как звёзды.
 
 export const W = 800;
 export const H = 600;
@@ -129,7 +135,10 @@ export class StarDictationEngine {
   private shipX = W / 2;
   private roll = 0;
   private aim = 0;
-  private recoil = 0;
+  private ship = new Ship(VP);
+  private sky = new Sky(VP, W);
+  private gun = 0;                   // какая пушка стреляет следующей: 0 — левая, 1 — правая
+  private muzzle = [0, 0];           // вспышки у дул (0..1)
   private raf = 0;
   private last = 0;
   private scale = 1;
@@ -210,8 +219,12 @@ export class StarDictationEngine {
     // Верная буква летит в свою ячейку, неверная — в ту, что ждёт букву (и отскакивает).
     // Ячейку считаем после type(): набор мог переключиться на омофон с другой раскладкой.
     const slot = r.typing.slotOfLetter(idx);
-    this.shots.push({ x: this.gunX(), y: this.gunY(), rock: r, slot, idx, ch: ok ? r.typing.slots[slot].ch : ch, ok, trail: [] });
-    this.recoil = 1;
+    // Пушки на крыльях стреляют по очереди — так видно, что буквы вылетают из корабля.
+    const side = this.gun;
+    this.gun ^= 1;
+    const m = this.ship.muzzle(side, this.pose());
+    this.shots.push({ x: m.x, y: m.y, rock: r, slot, idx, ch: ok ? r.typing.slots[slot].ch : ch, ok, trail: [] });
+    this.muzzle[side] = 1;
     this.opt.sfx.letter(idx);
     if (!ok) {
       this.wrongCalls++;
@@ -480,8 +493,10 @@ export class StarDictationEngine {
     this.shake *= Math.exp(-dt * 9);
     this.flash *= Math.exp(-dt * 4);
     this.shield *= Math.exp(-dt * 2.5);
-    this.recoil *= Math.exp(-dt * 12);
+    this.muzzle = this.muzzle.map(f => f * Math.exp(-dt * 12));
     this.warp += ((this.running() ? 1 + this.level() * 0.06 : 0.15) - this.warp) * Math.min(1, dt * 2);
+    // Планеты летят вместе со звёздами, но в меню не замирают совсем (иначе опять «висят»).
+    this.sky.update(dt, Math.max(this.warp, 0.45));
 
     // Звёзды летят навстречу из точки схода — ощущение полёта вперёд.
     for (const s of this.stars) {
@@ -513,7 +528,7 @@ export class StarDictationEngine {
     }
     this.shots = this.shots.filter(s => s.idx >= 0);
 
-    // Корабль подруливает к слову на прицеле и наклоняется по ходу движения.
+    // Корабль подруливает к слову на прицеле, кренится по ходу движения и чуть доворачивает нос к цели.
     const target = this.focus;
     const want = target ? Math.max(90, Math.min(W - 90, target.x)) : W / 2;
     const vx = (want - this.shipX) * Math.min(1, dt * 3);
@@ -576,8 +591,19 @@ export class StarDictationEngine {
     return { x: r.x + x * r.sc, y: r.y };
   }
 
-  private gunX() { return this.shipX + Math.sin(this.aim + this.roll) * 46; }
-  private gunY() { return SHIP_Y - 30 - Math.cos(this.aim + this.roll) * 46; }
+  /** Поза корабля для отрисовки и для расчёта дул (между кадрами — при нажатии клавиши). */
+  private pose(): ShipPose {
+    return {
+      x: this.shipX,
+      y: SHIP_Y + Math.sin(this.wall / 420) * 3,
+      // Лёгкое покачивание с крыла на крыло даже на месте — корабль «живой».
+      roll: this.roll + Math.sin(this.wall / 1300) * 0.05,
+      yaw: this.aim * 0.3,
+      t: this.wall,
+      thrust: this.warp,
+      flash: this.muzzle,
+    };
+  }
 
   private newStar(z: number): WarpStar {
     const a = Math.random() * Math.PI * 2, d = 0.08 + Math.random();
@@ -632,6 +658,8 @@ export class StarDictationEngine {
     neb(190, 150, 230, '233,112,154', 0.16 + br);
     neb(640, 250, 260, '31,168,154', 0.14 - br);
     neb(VP.x, VP.y, 160, '255,209,102', 0.12);
+    // Планеты дальше звёзд — рисуем их раньше, звёзды пролетают поверх.
+    this.sky.draw(c);
     // Звёзды-штрихи: длина растёт по мере приближения.
     c.lineCap = 'round';
     for (const s of this.stars) {
@@ -643,44 +671,6 @@ export class StarDictationEngine {
       c.beginPath(); c.moveTo(p0.x, p0.y); c.lineTo(p1.x, p1.y); c.stroke();
     }
     c.globalAlpha = 1;
-    // Планета с кольцом слева и луна справа — далёкий фон, чуть плывут.
-    const drift = Math.sin(this.wall / 9000) * 6;
-    this.drawPlanet(c, 92 + drift, 182, 44);
-    c.lineWidth = 3;
-    c.strokeStyle = INK;
-    c.fillStyle = '#ffe9a8';
-    c.beginPath(); c.arc(712 - drift, 82, 20, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#f2d27e';
-    for (const [x, y, r] of [[-6, -5, 4], [6, 5, 3], [-2, 9, 2.5]]) { c.beginPath(); c.arc(712 - drift + x, 82 + y, r, 0, Math.PI * 2); c.fill(); }
-  }
-
-  private drawPlanet(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
-    c.save();
-    c.translate(x, y);
-    c.rotate(-0.35);
-    c.lineWidth = 3;
-    c.strokeStyle = INK;
-    // Задняя половина кольца — до планеты, передняя — после: кольцо «обнимает» шар.
-    c.strokeStyle = '#ffd166';
-    c.lineWidth = 6;
-    c.beginPath(); c.ellipse(0, 0, r * 1.75, r * 0.42, 0, Math.PI, Math.PI * 2); c.stroke();
-    c.fillStyle = '#b886c8';
-    c.strokeStyle = INK;
-    c.lineWidth = 3;
-    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill();
-    c.save();
-    c.clip();
-    c.fillStyle = 'rgba(255,255,255,.22)';
-    for (const [yy, hh] of [[-24, 9], [-6, 6], [12, 10]]) c.fillRect(-r, yy, r * 2, hh);
-    c.restore();
-    c.stroke();
-    c.strokeStyle = '#ffd166';
-    c.lineWidth = 6;
-    c.beginPath(); c.ellipse(0, 0, r * 1.75, r * 0.42, 0, 0, Math.PI); c.stroke();
-    c.strokeStyle = INK;
-    c.lineWidth = 2;
-    c.beginPath(); c.ellipse(0, 0, r * 1.75 + 3, r * 0.42 + 3, 0, 0.05, Math.PI - 0.05); c.stroke();
-    c.restore();
   }
 
   private drawRock(c: CanvasRenderingContext2D, r: Rock) {
@@ -854,11 +844,11 @@ export class StarDictationEngine {
     c.restore();
   }
 
-  /** Луч прицела от пушки к слову. */
+  /** Луч прицела от носа корабля к слову. */
   private drawLock(c: CanvasRenderingContext2D) {
     const r = this.focus;
     if (!r || !this.running()) return;
-    const gx = this.gunX(), gy = this.gunY();
+    const { x: gx, y: gy } = this.ship.nose(this.pose());
     c.save();
     c.strokeStyle = 'rgba(255,209,102,.45)';
     c.lineWidth = 2;
@@ -885,65 +875,7 @@ export class StarDictationEngine {
   }
 
   private drawShip(c: CanvasRenderingContext2D) {
-    const bob = Math.sin(this.wall / 420) * 3;
-    c.save();
-    c.translate(this.shipX, SHIP_Y + bob);
-    c.rotate(this.roll);
-    c.lineWidth = 3;
-    c.strokeStyle = INK;
-    c.lineJoin = 'round';
-    c.lineCap = 'round';
-    // Пламя двух двигателей (мы видим корабль сзади).
-    const fl = 14 + Math.sin(this.wall / 35) * 5 + (this.running() ? 6 : 0);
-    for (const dx of [-30, 30]) {
-      c.fillStyle = '#ffd166';
-      c.beginPath(); c.moveTo(dx - 10, 20); c.quadraticCurveTo(dx, 20 + fl * 2, dx + 10, 20); c.closePath(); c.fill(); c.stroke();
-      c.fillStyle = '#ef6f6c';
-      c.beginPath(); c.moveTo(dx - 5, 20); c.quadraticCurveTo(dx, 20 + fl, dx + 5, 20); c.closePath(); c.fill();
-    }
-    // Крылья.
-    c.fillStyle = '#7ec8e3';
-    for (const sx of [-1, 1]) {
-      c.beginPath();
-      c.moveTo(sx * 22, -6); c.lineTo(sx * 74, 14); c.lineTo(sx * 70, 26); c.lineTo(sx * 22, 20); c.closePath();
-      c.fill(); c.stroke();
-      c.fillStyle = '#ef6f6c';
-      c.beginPath(); c.arc(sx * 72, 20, 6, 0, Math.PI * 2); c.fill(); c.stroke();
-      c.fillStyle = '#7ec8e3';
-    }
-    // Гондолы двигателей.
-    c.fillStyle = '#c9c9d6';
-    for (const dx of [-30, 30]) { roundRect(c, dx - 11, 0, 22, 24, 8); c.fill(); c.stroke(); }
-    // Пушка поворачивается к цели и откатывается при выстреле.
-    c.save();
-    c.translate(0, -30);
-    c.rotate(this.aim);
-    c.fillStyle = '#c9c9d6';
-    roundRect(c, -7, -46 + this.recoil * 8, 14, 40, 5);
-    c.fill(); c.stroke();
-    c.fillStyle = '#ffd166';
-    roundRect(c, -9, -50 + this.recoil * 8, 18, 9, 4);
-    c.fill(); c.stroke();
-    c.restore();
-    // Корпус-капсула.
-    c.fillStyle = '#fff6e3';
-    c.beginPath(); c.ellipse(0, 0, 30, 34, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#ef6f6c';
-    c.save();
-    c.beginPath(); c.ellipse(0, 0, 30, 34, 0, 0, Math.PI * 2); c.clip();
-    c.fillRect(-30, 14, 60, 8);
-    c.restore();
-    // Колпак кабины и пилот-кот (со спины: затылок и уши).
-    c.fillStyle = 'rgba(214,241,250,.9)';
-    c.beginPath(); c.arc(0, -8, 20, Math.PI, 0); c.lineTo(20, 2); c.lineTo(-20, 2); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#f4a259';
-    c.beginPath(); c.moveTo(-11, -14); c.lineTo(-13, -27); c.lineTo(-3, -19); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(11, -14); c.lineTo(13, -27); c.lineTo(3, -19); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.arc(0, -8, 12, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.strokeStyle = '#d9843c';
-    c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(-4, -17); c.lineTo(-3, -11); c.moveTo(4, -17); c.lineTo(3, -11); c.stroke();
-    c.restore();
+    this.ship.draw(c, this.pose());
   }
 
   private drawShot(c: CanvasRenderingContext2D, s: Shot) {
