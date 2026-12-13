@@ -1,4 +1,5 @@
-import { mix, star } from '../shared/draw';
+import { star } from '../shared/draw';
+import { Face, V3, cross, dot, ek, len, linkEdges, mid3, newell, norm, scl, shade, sub3, xf } from '../shared/mesh3d';
 
 // Корабль «Звёздного диктанта» — маленькая 3D-модель, нарисованная без WebGL.
 //
@@ -20,7 +21,6 @@ import { mix, star } from '../shared/draw';
 // (сверху они ничего не заслоняют) рисуем первыми, остальные детали — целиком, от
 // дальней к ближней, а внутри корпуса порядок задан: обшивка → фонарь → кили.
 
-type V3 = [number, number, number];
 export interface Pt { x: number; y: number }
 
 export interface ShipPose {
@@ -80,16 +80,6 @@ const GUN_X = 84, GUN_Y = -7.5, GUN_TIP = 36;
 // Сопла: центр среза и радиус — для свечения и факела.
 const NOZZLES: number[][] = [[0, 0, -86, 10], [-52, 4, -71, 8], [52, 4, -71, 8]];
 
-interface Face {
-  v: number[];
-  mat: string;
-  part: string;   // деталь — см. PARTS
-  n: V3;          // наружная нормаль в координатах модели
-  c: V3;          // центр грани
-  nb: number[];   // сосед по ребру v[k]→v[k+1]; -1 — открытый край
-  ink: number[];  // 0 — не обводить, 1 — излом/граница материалов, 2 — открытый край
-}
-
 interface Model { p: V3[]; faces: Face[]; canopy: number[][]; pilot: V3 }
 
 export class Ship {
@@ -107,8 +97,6 @@ export class Ship {
 
   /** Дуло левой (0) или правой (1) пушки на экране — отсюда вылетают буквы. */
   muzzle(side: number, pose: ShipPose): Pt { return this.at(pose, [side ? GUN_X : -GUN_X, GUN_Y, GUN_TIP]); }
-  /** Кончик носа — отсюда тянется луч прицела. */
-  nose(pose: ShipPose): Pt { return this.at(pose, NOSE); }
 
   draw(c: CanvasRenderingContext2D, pose: ShipPose) {
     const m = this.m;
@@ -565,19 +553,7 @@ function finish(b: Builder, canopy: number[][]): Model {
     if (dot(n, sub3(c, scl(r.inside, S))) < 0) { v = [...v].reverse(); n = scl(n, -1); }
     faces.push({ v, mat: r.mat, part: r.part, n, c, nb: [], ink: [] });
   }
-  const edges = new Map<string, number[]>();
-  faces.forEach((f, fi) => f.v.forEach((a, k) => {
-    const key = ek(a, f.v[(k + 1) % f.v.length]);
-    const list = edges.get(key);
-    if (list) list.push(fi); else edges.set(key, [fi]);
-  }));
-  faces.forEach((f, fi) => f.v.forEach((a, k) => {
-    const key = ek(a, f.v[(k + 1) % f.v.length]);
-    const nb = edges.get(key)!.find(x => x !== fi) ?? -1;
-    f.nb.push(nb);
-    if (nb < 0) f.ink.push(b.soft.has(key) ? 0 : 2);
-    else f.ink.push(dot(f.n, faces[nb].n) < CREASE || faces[nb].mat !== f.mat ? 1 : 0);
-  }));
+  linkEdges(faces, b.soft, CREASE);
   return { p, faces, canopy, pilot: scl([0, topY(20, 0) - 5.5, 20], S) };
 }
 
@@ -588,34 +564,4 @@ function rot(roll: number, yaw: number): number[] {
   const cr = Math.cos(roll), sr = Math.sin(roll), cy = Math.cos(yaw), sy = Math.sin(yaw);
   return [cy * cr, -cy * sr, sy, sr, cr, 0, -sy * cr, sy * sr, cy];
 }
-function xf(R: number[], v: V3, T?: V3): V3 {
-  const x = R[0] * v[0] + R[1] * v[1] + R[2] * v[2];
-  const y = R[3] * v[0] + R[4] * v[1] + R[5] * v[2];
-  const z = R[6] * v[0] + R[7] * v[1] + R[8] * v[2];
-  return T ? [x + T[0], y + T[1], z + T[2]] : [x, y, z];
-}
-function dot(a: V3, b: V3) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
-function len(a: V3) { return Math.hypot(a[0], a[1], a[2]); }
-function sub3(a: V3, b: V3): V3 { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
-function scl(a: V3, k: number): V3 { return [a[0] * k, a[1] * k, a[2] * k]; }
-function mid3(a: V3, b: V3): V3 { return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]; }
-function cross(a: V3, b: V3): V3 { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
-function norm(a: V3): V3 { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
-/** Нормаль многоугольника по Ньюэллу — устойчива и для неплоских четырёхугольников. */
-function newell(pts: V3[]): V3 | null {
-  const n: V3 = [0, 0, 0];
-  for (let i = 0; i < pts.length; i++) {
-    const a = pts[i], b = pts[(i + 1) % pts.length];
-    n[0] += (a[1] - b[1]) * (a[2] + b[2]);
-    n[1] += (a[2] - b[2]) * (a[0] + b[0]);
-    n[2] += (a[0] - b[0]) * (a[1] + b[1]);
-  }
-  const l = Math.hypot(n[0], n[1], n[2]);
-  return l < 1e-6 ? null : [n[0] / l, n[1] / l, n[2] / l];
-}
 function sp(u: number, sq: number) { return Math.sign(u) * Math.pow(Math.abs(u), 2 / sq); }
-function ek(a: number, b: number) { return a < b ? `${a}-${b}` : `${b}-${a}`; }
-/** Свет: освещённые грани светлеют к белому, теневые темнеют к чернилам. */
-function shade(hex: string, d: number): string {
-  return d >= 0 ? mix(hex, '#ffffff', d * 0.32) : mix(hex, INK, Math.min(0.5, -d * 0.5));
-}

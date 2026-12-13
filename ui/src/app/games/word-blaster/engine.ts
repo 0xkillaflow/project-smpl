@@ -3,12 +3,18 @@ import { GameEvent, GameWord } from '../../core/models';
 import { MatchTarget } from '../match';
 import { pictureSrc } from '../../shared/word-picture';
 import { loadImage, mix, roundRect, star } from '../shared/draw';
+import { V3, norm } from '../shared/mesh3d';
 import { Sfx } from '../shared/sfx';
+import { Saucer, SaucerPose } from './saucer';
 
 // Движок «Словобоя». Всё игровое поле рисуется на одном <canvas> в логических
 // координатах 800×600 (масштабируется под размер «экрана телевизора»): так
 // проще делать тряску, частицы и ровную анимацию, чем двигать DOM-элементы.
 // HUD и экраны «старт / пауза / итоги» — обычный DOM поверх canvas.
+//
+// Над полем идут сутки: луна, потом солнце проходят дугой от левого края горизонта
+// к правому, небо, холмы и трава плавно светлеют и темнеют. Сутки идут по реальному
+// времени (wall), а не по игровому, — поэтому небо живёт и в меню, и на паузе.
 
 export const W = 800;
 export const H = 600;
@@ -17,6 +23,22 @@ const INK = '#2a2733';
 const PAPER = '#fffaf0';
 const PALETTE = ['#ef6f6c', '#ffd166', '#7ec8e3', '#8cc084', '#f7a8b8', '#b886c8', '#f4a259'];
 const BOOMS = ['БАХ!', 'БУМ!', 'ПАФ!', 'POW!', 'BOOM!', 'ВЖУХ!'];
+const SHIP_Y = GROUND - 38;     // центр тарелки: днище чуть над травой
+// Сутки: полминуты на четверть круга — луна и солнце заметно ползут по небу, но не
+// мельтешат за падающими словами. Игра открывается ночью, луна только что взошла.
+const DAY_MS = 120_000;
+const DAY_START = 0.08 * DAY_MS;
+const HORIZON = GROUND - 40;    // откуда встают и куда садятся солнце и луна (за холмами)
+const ARC_X = 330, ARC_Y = 390; // полуоси дуги: в зените светило ниже HUD со счётом, а не под ним
+
+// Цвета неба, холмов и травы ночью (прежняя палитра игры) и днём; на восходе и закате
+// середина и низ неба теплеют.
+type RGB = [number, number, number];
+const NIGHT = { top: rgb('#1d2350'), mid: rgb('#3b3772'), low: rgb('#6b4f87'), hills: rgb('#4c3f78'), ground: rgb('#5b9a68'), grass: rgb('#3f7a4c'), cloud: rgb('#463f7c') };
+const DAY = { top: rgb('#5fb2e0'), mid: rgb('#9ed6ee'), low: rgb('#eef4dc'), hills: rgb('#93c3a0'), ground: rgb('#6cbf6f'), grass: rgb('#4c9a58'), cloud: rgb('#ffffff') };
+const DUSK_MID = rgb('#f7a8b8'), DUSK_LOW = rgb('#f4a259');
+// Облако — несколько кругов: [dx, dy, r].
+const PUFFS = [[-34, 8, 17], [-14, -4, 24], [12, -8, 22], [32, 6, 16], [2, 10, 20]];
 
 export interface EngineOptions {
   lives: number;
@@ -53,6 +75,9 @@ interface Particle {
   color: string; size: number; rot: number; vr: number; text?: string; img?: HTMLImageElement | null; g: number;
 }
 interface Bubble { text: string; ok: boolean; until: number; born: number }
+interface Body { x: number; y: number; e: number }   // светило: место на экране и высота над горизонтом (−1..1)
+interface Celestial { moon: Body; sun: Body; day: number; dusk: number }
+interface Cloud { x: number; y: number; s: number; v: number }
 interface Banner { text: string; sub: string; until: number; born: number; color: string }
 
 export class WordBlasterEngine {
@@ -80,6 +105,9 @@ export class WordBlasterEngine {
   private bubble: Bubble | null = null;
   private banner: Banner | null = null;
   private stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * (GROUND - 60), r: Math.random() * 1.6 + 0.4, p: Math.random() * 6 }));
+  private clouds: Cloud[] = Array.from({ length: 4 }, (_, i) => ({ x: i * 270 + Math.random() * 90, y: 60 + Math.random() * 150, s: 0.7 + Math.random() * 0.5, v: 5 + Math.random() * 7 }));
+  private cel = celestial(0);
+  private light: V3 = lightFrom(this.cel, W / 2);
   private uid = 0;
   private now = 0;            // игровое время, мс (стоит на паузе)
   private wall = 0;           // реальное время для фоновой анимации
@@ -90,6 +118,8 @@ export class WordBlasterEngine {
   private aimX = W / 2;
   private aimAngle = 0;
   private recoil = 0;
+  private roll = 0;
+  private saucer = new Saucer({ x: W / 2, y: H / 2 });
   private raf = 0;
   private last = 0;
   private scale = 1;
@@ -158,7 +188,8 @@ export class WordBlasterEngine {
       // Реакция — от появления слова до начала речи, а не до конца распознавания:
       // скорость модели не должна портить игроку статистику.
       const reaction = Math.max(0, this.now - w.born - lag);
-      this.shots.push({ x: this.shipX, y: GROUND - 46, target: w.uid, trail: [], heard, reaction });
+      const m = this.saucer.muzzle(this.pose());
+      this.shots.push({ x: m.x, y: m.y, target: w.uid, trail: [], heard, reaction });
       this.recoil = 1;
       this.opt.sfx.shoot();
     }
@@ -350,12 +381,24 @@ export class WordBlasterEngine {
     this.flash *= Math.exp(-dt * 4);
     this.recoil *= Math.exp(-dt * 10);
     // Кораблик плавно доворачивает к цели, а без цели — к ближайшему падающему слову.
+    // В меню слов нет — тарелка неспешно патрулирует, чтобы фон за меню был живым.
     const lowest = [...this.words].sort((a, b) => b.y - a.y)[0];
     if (lowest && this.shots.length === 0) this.aimX = lowest.x;
+    else if (!lowest && !this.running()) this.aimX = W / 2 + Math.sin(this.wall / 5200) * 170;
+    const prevX = this.shipX;
     this.shipX += (Math.max(70, Math.min(W - 70, this.aimX)) - this.shipX) * Math.min(1, dt * 3);
+    // Крен по ходу движения: на скорости правый или левый край тарелки опускается.
+    const vx = dt > 0 ? (this.shipX - prevX) / dt : 0;
+    this.roll += (Math.max(-0.3, Math.min(0.3, vx * 0.0035)) - this.roll) * Math.min(1, dt * 5);
     const target = this.shots[0] ? this.words.find(w => w.uid === this.shots[0].target) : lowest;
-    const want = target ? Math.atan2((target.y + target.h / 2) - (GROUND - 40), target.x - this.shipX) + Math.PI / 2 : 0;
+    // Без цели ствол лениво водит по небу.
+    const want = target ? Math.atan2((target.y + target.h / 2) - (SHIP_Y - 30), target.x - this.shipX) + Math.PI / 2 : Math.sin(this.wall / 2300) * 0.35;
     this.aimAngle += (Math.max(-1.1, Math.min(1.1, want)) - this.aimAngle) * Math.min(1, dt * 8);
+
+    // Сутки и свет на тарелке: свет плавно перетекает, когда луна садится, а солнце встаёт.
+    this.cel = celestial(this.wall);
+    const L = lightFrom(this.cel, this.shipX), k = Math.min(1, dt * 1.5);
+    this.light = norm([0, 1, 2].map(i => this.light[i] + (L[i] - this.light[i]) * k) as V3);
   }
 
   // ---- отрисовка ----------------------------------------------------------------
@@ -382,37 +425,102 @@ export class WordBlasterEngine {
   }
 
   private drawSky(c: CanvasRenderingContext2D) {
+    const { day, dusk, sun, moon } = this.cel;
     const g = c.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#1d2350');
-    g.addColorStop(0.65, '#3b3772');
-    g.addColorStop(1, '#6b4f87');
+    g.addColorStop(0, css(lerp(NIGHT.top, DAY.top, day)));
+    g.addColorStop(0.65, css(lerp(lerp(NIGHT.mid, DAY.mid, day), DUSK_MID, dusk * 0.45)));
+    g.addColorStop(1, css(lerp(lerp(NIGHT.low, DAY.low, day), DUSK_LOW, dusk * 0.6)));
     c.fillStyle = g;
     c.fillRect(-20, -20, W + 40, H + 40);
-    for (const s of this.stars) {
-      c.globalAlpha = 0.45 + 0.45 * Math.sin(this.wall / 700 + s.p);
-      c.fillStyle = '#fff6d8';
-      c.beginPath();
-      c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      c.fill();
+    // Звёзды гаснут с рассветом.
+    if (day < 0.98) {
+      for (const s of this.stars) {
+        c.globalAlpha = (0.45 + 0.45 * Math.sin(this.wall / 700 + s.p)) * (1 - day);
+        c.fillStyle = '#fff6d8';
+        c.beginPath();
+        c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.globalAlpha = 1;
     }
-    c.globalAlpha = 1;
-    // Мультяшная луна с кратерами.
-    c.lineWidth = 3;
-    c.strokeStyle = INK;
-    c.fillStyle = '#ffe9a8';
-    c.beginPath(); c.arc(W - 90, 78, 34, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#f2d27e';
-    for (const [x, y, r] of [[-10, -8, 7], [12, 6, 5], [-4, 14, 4]]) { c.beginPath(); c.arc(W - 90 + x, 78 + y, r, 0, Math.PI * 2); c.fill(); }
+    // Светило под горизонтом закроют холмы и земля, а совсем низко его и рисовать незачем.
+    if (moon.y < GROUND + 40) this.drawMoon(c, moon);
+    if (sun.y < GROUND + 40) this.drawSun(c, sun, dusk);
+    this.drawClouds(c, day);
     // Дальние холмы.
-    c.fillStyle = '#4c3f78';
+    c.fillStyle = css(lerp(NIGHT.hills, DAY.hills, day));
     c.beginPath();
     c.moveTo(-20, GROUND);
     for (let x = -20; x <= W + 20; x += 40) c.lineTo(x, GROUND - 46 - 22 * Math.sin(x / 90) - 12 * Math.sin(x / 37));
     c.lineTo(W + 20, GROUND); c.closePath(); c.fill();
   }
 
+  /** Мультяшная луна с кратерами и мягким ореолом. */
+  private drawMoon(c: CanvasRenderingContext2D, m: Body) {
+    const halo = c.createRadialGradient(m.x, m.y, 30, m.x, m.y, 90);
+    halo.addColorStop(0, 'rgba(255,233,168,.22)');
+    halo.addColorStop(1, 'rgba(255,233,168,0)');
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(m.x, m.y, 90, 0, Math.PI * 2); c.fill();
+    c.lineWidth = 3;
+    c.strokeStyle = INK;
+    c.fillStyle = '#ffe9a8';
+    c.beginPath(); c.arc(m.x, m.y, 34, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = '#f2d27e';
+    for (const [x, y, r] of [[-10, -8, 7], [12, 6, 5], [-4, 14, 4]]) { c.beginPath(); c.arc(m.x + x, m.y + y, r, 0, Math.PI * 2); c.fill(); }
+  }
+
+  /** Солнце: ореол, медленно вращающиеся лучи; у горизонта оно оранжевеет. */
+  private drawSun(c: CanvasRenderingContext2D, s: Body, dusk: number) {
+    const halo = c.createRadialGradient(s.x, s.y, 30, s.x, s.y, 130);
+    halo.addColorStop(0, 'rgba(255,224,140,.5)');
+    halo.addColorStop(1, 'rgba(255,224,140,0)');
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(s.x, s.y, 130, 0, Math.PI * 2); c.fill();
+    const col = mix('#ffd166', '#f4a259', dusk);
+    c.save();
+    c.translate(s.x, s.y);
+    c.lineWidth = 2.5;
+    c.lineJoin = 'round';
+    c.strokeStyle = INK;
+    c.fillStyle = col;
+    c.rotate(this.wall / 9000);
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6, r = i % 2 ? 54 : 62;
+      c.beginPath();
+      c.moveTo(Math.cos(a - 0.12) * 42, Math.sin(a - 0.12) * 42);
+      c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      c.lineTo(Math.cos(a + 0.12) * 42, Math.sin(a + 0.12) * 42);
+      c.closePath(); c.fill(); c.stroke();
+    }
+    c.rotate(-this.wall / 9000);
+    c.lineWidth = 3;
+    c.beginPath(); c.arc(0, 0, 38, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.45)';
+    c.beginPath(); c.ellipse(-13, -13, 10, 7, -0.7, 0, Math.PI * 2); c.fill();
+    c.restore();
+  }
+
+  /** Облака плывут слева направо; ночью они тёмные и почти сливаются с небом. */
+  private drawClouds(c: CanvasRenderingContext2D, day: number) {
+    const col = css(lerp(NIGHT.cloud, DAY.cloud, day));
+    for (const cl of this.clouds) {
+      const x = ((cl.x + (this.wall / 1000) * cl.v) % (W + 260)) - 130;
+      // Сначала толстая обводка всех кругов, потом заливка поверх — остаётся общий контур.
+      for (const pass of [0, 1]) {
+        c.beginPath();
+        for (const [dx, dy, r] of PUFFS) {
+          c.moveTo(x + (dx + r) * cl.s, cl.y + dy * cl.s);
+          c.arc(x + dx * cl.s, cl.y + dy * cl.s, r * cl.s, 0, Math.PI * 2);
+        }
+        if (pass) { c.fillStyle = col; c.fill(); } else { c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); }
+      }
+    }
+  }
+
   private drawGround(c: CanvasRenderingContext2D) {
-    c.fillStyle = '#5b9a68';
+    const day = this.cel.day;
+    c.fillStyle = css(lerp(NIGHT.ground, DAY.ground, day));
     c.strokeStyle = INK;
     c.lineWidth = 3;
     c.beginPath();
@@ -423,7 +531,7 @@ export class WordBlasterEngine {
     c.closePath();
     c.fill();
     c.stroke();
-    c.strokeStyle = '#3f7a4c';
+    c.strokeStyle = css(lerp(NIGHT.grass, DAY.grass, day));
     c.lineWidth = 2.5;
     for (let x = 30; x < W; x += 67) {
       c.beginPath(); c.moveTo(x, GROUND + 22); c.lineTo(x + 4, GROUND + 14); c.moveTo(x + 8, GROUND + 22); c.lineTo(x + 8, GROUND + 12); c.stroke();
@@ -492,58 +600,24 @@ export class WordBlasterEngine {
   }
 
   private drawShip(c: CanvasRenderingContext2D) {
-    const x = this.shipX, bob = Math.sin(this.wall / 380) * 3, y = GROUND - 26 + bob;
-    c.save();
-    c.translate(x, y);
-    c.lineWidth = 3;
-    c.strokeStyle = INK;
-    c.lineJoin = 'round';
-    c.lineCap = 'round';
-    // Пламя из сопел.
-    const fl = 10 + Math.sin(this.wall / 40) * 4;
-    c.fillStyle = '#ffd166';
-    for (const dx of [-26, 26]) {
-      c.beginPath(); c.moveTo(dx - 7, 14); c.quadraticCurveTo(dx, 14 + fl * 2, dx + 7, 14); c.closePath(); c.fill(); c.stroke();
-    }
-    // Пушка (поворачивается к цели, откатывается при выстреле).
-    c.save();
-    c.translate(0, -18);
-    c.rotate(this.aimAngle);
-    c.fillStyle = '#c9c9d6';
-    roundRect(c, -8, -40 + this.recoil * 10, 16, 36, 5);
-    c.fill(); c.stroke();
-    c.fillStyle = '#ef6f6c';
-    roundRect(c, -10, -44 + this.recoil * 10, 20, 9, 4);
-    c.fill(); c.stroke();
-    c.restore();
-    // Корпус-тарелка.
-    c.fillStyle = '#7ec8e3';
-    c.beginPath(); c.ellipse(0, 4, 58, 17, 0, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = '#4a78c2';
-    c.beginPath(); c.ellipse(0, 9, 44, 8, 0, 0, Math.PI); c.fill();
-    // Огоньки по борту — мигают, когда микрофон слышит голос.
-    const busy = this.opt.isBusy();
-    for (let i = -2; i <= 2; i++) {
-      const on = busy ? Math.sin(this.wall / 90 + i) > 0 : (i + 2) % 2 === 0;
-      c.fillStyle = on ? '#ffd166' : '#2d5a9a';
-      c.beginPath(); c.arc(i * 20, 6, 4, 0, Math.PI * 2); c.fill();
-      c.lineWidth = 1.5; c.stroke();
-    }
-    c.lineWidth = 3;
-    // Кабина с пилотом-котом.
-    c.fillStyle = 'rgba(214,241,250,.9)';
-    c.beginPath(); c.arc(0, -6, 24, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#f4a259';
-    c.beginPath(); c.moveTo(-12, -16); c.lineTo(-14, -28); c.lineTo(-4, -21); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(12, -16); c.lineTo(14, -28); c.lineTo(4, -21); c.closePath(); c.fill(); c.stroke();
-    c.beginPath(); c.arc(0, -10, 12, 0, Math.PI * 2); c.fill(); c.stroke();
-    c.fillStyle = INK;
-    const blink = Math.sin(this.wall / 1700) > 0.97;
-    for (const ex of [-4.5, 4.5]) {
-      if (blink) { c.lineWidth = 2; c.beginPath(); c.moveTo(ex - 2, -11); c.lineTo(ex + 2, -11); c.stroke(); }
-      else { c.beginPath(); c.arc(ex, -11, 2.2, 0, Math.PI * 2); c.fill(); }
-    }
-    c.restore();
+    this.saucer.draw(c, this.pose());
+  }
+
+  /** Поза тарелки для отрисовки и для расчёта дула (при выстреле — между кадрами). */
+  private pose(): SaucerPose {
+    return {
+      x: this.shipX,
+      y: SHIP_Y + Math.sin(this.wall / 380) * 3,
+      // Лёгкое покачивание даже на месте — тарелка «живая».
+      roll: this.roll + Math.sin(this.wall / 1500) * 0.04,
+      aim: this.aimAngle,
+      recoil: this.recoil,
+      busy: this.opt.isBusy(),
+      t: this.wall,
+      light: this.light,
+      day: this.cel.day,
+      ground: GROUND,
+    };
   }
 
   private drawShot(c: CanvasRenderingContext2D, s: Shot) {
@@ -657,6 +731,37 @@ export class WordBlasterEngine {
 }
 
 // ---- помощники рисования -------------------------------------------------------
+
+/**
+ * Где сейчас луна и солнце и насколько светло. Они на одной дуге в противофазе:
+ * луна встаёт слева, когда солнце садится справа, и наоборот.
+ */
+function celestial(wall: number): Celestial {
+  const a = (((wall + DAY_START) % DAY_MS) / DAY_MS) * 2 * Math.PI; // угол луны: 0 — восход, π — закат
+  const at = (ang: number): Body => ({ x: W / 2 - ARC_X * Math.cos(ang), y: HORIZON - ARC_Y * Math.sin(ang), e: Math.sin(ang) });
+  const moon = at(a), sun = at(a - Math.PI);
+  return {
+    moon, sun,
+    day: smooth(-0.12, 0.28, sun.e),
+    // Сумерки — пока солнце у самого горизонта (и на закате, и на рассвете).
+    dusk: Math.max(0, 1 - Math.abs(sun.e) / 0.3),
+  };
+}
+
+/** Направление на то светило, что выше, — от тарелки, в координатах камеры. Свет всегда хоть немного сверху. */
+function lightFrom(cel: Celestial, shipX: number): V3 {
+  const b = cel.sun.e > cel.moon.e ? cel.sun : cel.moon;
+  const v = norm([b.x - shipX, b.y - SHIP_Y, -260]);
+  return norm([v[0], Math.min(v[1], -0.35), v[2]]);
+}
+
+function smooth(a: number, b: number, x: number) {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+function rgb(h: string): RGB { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) as RGB; }
+function lerp(a: RGB, b: RGB, t: number): RGB { return a.map((v, i) => v + (b[i] - v) * t) as RGB; }
+function css(c: RGB): string { return `rgb(${c.map(Math.round).join(',')})`; }
 
 function wrap(c: CanvasRenderingContext2D, text: string, max: number): string[] {
   const words = text.split(' ');
